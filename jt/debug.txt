@@ -1,0 +1,38 @@
+Отладочные ключи:
+
+Ключи jt.ctl:
+
+  DebugCallback "очередь" - отладочные сообщения о процессе вызова очередей
+  плагинов
+
+  очереди бывают такие:
+
+  tosser:
+
+    DebugCallback "taAutoCreateFirst"
+    DebugCallback "taAutoCreate"
+    DebugCallback "taAutoCreateLast"
+    DebugCallback "taAreaCreatedFirst"
+    DebugCallback "taAreaCreated"
+    DebugCallback "taAreaCreatedLast"
+    DebugCallback "taMessageTossFirst"
+    DebugCallback "taMessageToss"
+    DebugCallback "taMessageTossLast"
+    DebugCallback "taMessageTossBaseFirst"
+    DebugCallback "taMessageTossBase"
+    DebugCallback "taMessageTossBaseLast"
+    DebugCallback "taMessageTossToLink"
+    DebugCallback "taMessageTossToLinkDistinguishHostOML"
+    DebugCallback "taNetmailMessageTossFirst"
+    DebugCallback "taNetmailMessageToss"
+    DebugCallback "taNetmailMessageTossLast"
+    DebugCallback "taMessageTossGeneral"
+    DebugCallback "taMessageTossFilter"
+    DebugCallback "taMessageTossToLinkNoClone"
+    DebugCallback "taMessageTossPreprocess"
+
+Ключи комндной строки:
+
+  TOSSECHODEBUG (tosser.dll) - отладочные сообщения о процессе тоссинга
+  эхомэйла
+
