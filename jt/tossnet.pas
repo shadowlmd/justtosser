@@ -42,8 +42,8 @@ procedure TossNetmail(const msg: Pointer);
     if Area = nil then
      Area:=jt.area.SeekNetmail;
 
-    if (Longint(jt.st.Get(msgst, 'Source')) <> tsLocalInbound) and
-       (Longint(jt.st.Get(msgst, 'Source')) <> tsBaseInbound) then
+{    if (Longint(jt.st.Get(msgst, 'Source')) <> tsLocalInbound) and
+       (Longint(jt.st.Get(msgst, 'Source')) <> tsBaseInbound) then}
      jt.msg.SetArea(msg, '');
    end;
 

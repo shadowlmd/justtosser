@@ -132,6 +132,7 @@ begin
  WriteLn(F);
 
  Check('', '');
+ Check('\w+', 'sadsdgferf34');
  Check('*', '');
  Check('*', 'abc');
  Check('empty', 'empty');

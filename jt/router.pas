@@ -701,7 +701,7 @@ function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; c
 
   InitCCAPI;
 
-  cc.AddAction(nil, 'ROUTE', RouteCreator);
+  if ccAvailable then cc.AddAction(nil, 'ROUTE', RouteCreator);
 
   Akas:=New(PAkas, Init($10, $10));
   Passwords:=New(PPasswords, Init($10, $10));

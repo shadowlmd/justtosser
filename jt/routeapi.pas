@@ -46,7 +46,7 @@ procedure Route(Block:PRouterBlock);
    begin
     jt.plugs.GetPluginHandleCommand(Plugin, PluginHandleCommand);
 
-    PluginHandleCommand(cmdRoute, Longint(Block));
+    //PluginHandleCommand(cmdRoute, Longint(Block));
    end;
  end;
 end.

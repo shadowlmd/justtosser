@@ -48,7 +48,7 @@ const
 
 procedure TossMessageIndirect(const msg: Pointer);
  begin
-  if jt.msg.GetArea(msg) = nil then
+  if (jt.msg.GetArea(msg) = nil) or (GetPString(jt.msg.GetArea(msg)) = 'NETMAIL') then
    TossNetmail(msg)
   else
    TossEchomail(msg);
