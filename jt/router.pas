@@ -399,8 +399,6 @@ function RoutePerfrom(const msg: Pointer): Longint;
     jt.Logwrite('R', 'Message: ' + AddressToStrEx(msgFromAddress) +
                    ' to ' + AddressToStrEx(msgToAddress) + ' route to null');
 
-    jt.msg.DestroyParser(msgp);
-
     Result:=2;
 
     Exit;
