@@ -202,7 +202,7 @@ function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; c
   ProhibitFormats:=New(PNumbers, Init($2, $2));
   ProhibitFormats^.Add(afPassthrough);
 
-  ScanAreas:=New(PScanAreaList, Init(ScanFirst, ScanLast, ScanDisable, ProhibitFormats, asNetmail or asLocal));
+  ScanAreas:=New(PScanAreaList, Init(ScanFirst, ScanLast, ScanDisable, ProhibitFormats, asLocal));
 
   PluginSetup:=True;
 
