@@ -13,12 +13,15 @@ uses
      ccToken,
      ccCode,
      ccProto,
+     ccCommon,
 
      Thunks,
 
      jtMHLcmn,
 
      Objects,
+
+     vpSysLow,
 
      Wizard;
 
@@ -72,6 +75,18 @@ type
   destructor Done; virtual;
  end;
 
+ PeachFile = ^TeachFile;
+ TeachFile = object(TAction)
+  _Mask, _FName: PStringExpression;
+  _Attr: PNumberExpression;
+
+  eachFileActions: PActions;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
+  destructor Done; virtual;
+ end;
+
 procedure UnpackTechInfo(const TechInfo: TTechInfo; var Net, Node: Longint); {*}
 procedure PackTechInfo(const Net, Node: Longint; var TechInfo: TTechInfo); {*}
 
@@ -80,6 +95,9 @@ procedure PackAreaFormat(const Style, Format: Longint; const Path: String; var A
 
 procedure UnpackAddress(const Address: TAddress; var Zone, Net, Node, Point: Longint); {*}
 procedure PackAddress(const Zone, Net, Node, Point: Longint; var Address: TAddress); {*}
+
+procedure NewDateTime(var DateTime: PDateTime); {*}
+procedure DestroyDateTime(const DateTime: PDateTime); {*}
 
 procedure UnpackTime(const DateTime: TDateTime; var Hour, Min, Sec: Longint); {*}
 procedure UnpackDate(const DateTime: TDateTime; var Year, Month, Day: Longint); {*}
@@ -105,6 +123,17 @@ procedure Dec(var N: Longint); {*}
 procedure Carbon(const smsg: Pointer; const AreaName: String); {*}
 
 function Speed(A, B: Longint): String; {*}
+
+function NewText(const S: String; const Flags: Word; var rc: Longint): PText; {*}
+procedure DestroyText(const F: PText); {*}
+function EofText(const F: PText): Boolean; {*}
+function ReadText(const F: PText; var S: String): Boolean; {*}
+function WriteText(const F: PText; const S: String): Boolean; {*}
+
+procedure FindFirst(const Path: String; Attr: Word; var F: PSearchRec; var rc: Longint); {*}
+procedure FindNext(const F: PSearchRec; var rc: Longint); {*}
+procedure FindClose(const F: PSearchRec; var rc: Longint); {*}
+function FindGetName(const F: PSearchRec): String; {*}
 
 procedure AddSupportRoutines(const Target: PActions);
 
@@ -363,6 +392,91 @@ function CreatorEACHMSG(const Tokenizer, Actions: Pointer): Pointer;
   CreatorEACHMSG:=New(PeachMsg, Init(Tokenizer, Actions));
  end;
 
+{ TeachFile }
+
+constructor TeachFile.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('eachFile', Actions);
+
+  Tokenizer^.OpenBracket;
+
+  _Mask:=Actions^.ParseStringExpression(Tokenizer, True);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Attr:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _FName:=Actions^.ParseStringExpression(Tokenizer, True);
+
+  if not _FName^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etString);
+
+  Tokenizer^.CloseBracket;
+
+  eachFileActions:=New(PActions, Init('eachFile-actions', Tokenizer, Actions, [tfAllowBreak, tfAllowContinue]));
+ end;
+
+function TeachFile.Execute(const Data: PExecuteData): TExecuteResult;
+ var
+  ExecuteResult: TExecuteResult;
+  Mask: String;
+  K, rc, Attr: Longint;
+  SR: PSearchRec;
+ begin
+  _Mask^.Get(Data, Mask);
+  _Attr^.Get(Data, Attr);
+
+  FindFirst(Mask, Attr, SR, rc);
+
+  while rc = 0 do
+   begin
+    _FName^.Assign(Data, SR^.Name);
+
+    ExecuteResult:=eachFileActions^.Execute(Data);
+
+    case ExecuteResult of
+     erOk, erContinue:;
+     erBreak:
+      begin
+       FindClose(SR, rc);
+
+       Execute:=erOk;
+
+       Exit;
+      end;
+    else
+     Execute:=ExecuteResult;
+
+     FindClose(SR, rc);
+
+     Exit;
+    end;
+
+    FindNext(SR, rc);
+   end;
+
+  FindClose(SR, rc);
+
+  Execute:=erOk;
+ end;
+
+destructor TeachFile.Done;
+ begin
+  Dispose(eachFileActions, Done);
+  Dispose(_Mask, Done);
+  Dispose(_FName, Done);
+  Dispose(_Attr, Done);
+
+  inherited Done;
+ end;
+
+function CreatoreachFile(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatoreachFile:=New(PeachFile, Init(Tokenizer, Actions));
+ end;
+
 { Tnaddr }
 
 constructor Tnaddr.Init(const Tokenizer: PTokenizer; const AOwner: PAtom);
@@ -449,6 +563,16 @@ procedure PackAddress(const Zone, Net, Node, Point: Longint; var Address: TAddre
  end;
 
 { DateTime }
+
+procedure NewDateTime(var DateTime: PDateTime);
+ begin
+  New(DateTime);
+ end;
+
+procedure DestroyDateTime(const DateTime: PDateTime);
+ begin
+  Dispose(DateTime);
+ end;
 
 procedure UnpackTime(const DateTime: TDateTime; var Hour, Min, Sec: Longint);
  begin
@@ -620,6 +744,92 @@ function Speed(A, B: Longint): String;
   Speed:=Real2Str(A/B, 1, 2);
  end;
 
+{ Text }
+
+function NewText(const S: String; const Flags: Word; var rc: Longint): PText;
+ var
+  F: PText;
+ begin
+  rc:=-1;
+
+  if not Flags in [tfOpen..tfCreate or tfAppend] then Exit;
+
+  New(F);
+
+  if IOResult <> 0 then;
+
+  Assign(F^, S);
+
+  if Flags = tfOpen then Reset(F^) else
+  if Flags = tfCreate then Rewrite(F^) else
+  if (Flags and tfAppend) <> 0 then
+   begin
+    Append(F^);
+
+    if IOResult <> 0 then Rewrite(F^);
+   end;
+
+  rc:=IOResult;
+
+  if rc <> 0 then Dispose(F);
+
+  NewText:=F;
+ end;
+
+procedure DestroyText(const F: PText);
+ begin
+  Close(F^);
+
+  Dispose(F);
+ end;
+
+function EofText(const F: PText): Boolean;
+ begin
+  EofText:=EOF(F^);
+ end;
+
+function ReadText(const F: PText; var S: String): Boolean;
+ begin
+  if IOResult <> 0 then;
+
+  Readln(F^, S);
+
+  ReadText:=IOResult = 0;
+ end;
+
+function WriteText(const F: PText; const S: String): Boolean;
+ begin
+  if IOResult <> 0 then;
+
+  Writeln(F^, S);
+
+  WriteText:=IOResult = 0;
+ end;
+
+{ Find }
+
+procedure FindFirst(const Path: String; Attr: Word; var F: PSearchRec; var rc: Longint);
+ begin
+  New(F);
+  rc:=SysFindFirst(@Path[1], Attr, TOSSearchRec(F^), False)
+ end;
+
+procedure FindNext(const F: PSearchRec; var rc: Longint);
+ begin
+  rc:=SysFindNext(TOSSearchRec(F^), False);
+ end;
+
+procedure FindClose(const F: PSearchRec; var rc: Longint);
+ begin
+  rc:=SysFindClose(TOSSearchRec(F^));
+  Dispose(F);
+ end;
+
+function FindGetName(const F: PSearchRec): String;
+ begin
+  FindGetName:=F^.Name;
+ end;
+
 { AddSupportRoutines }
 
 procedure AddSupportRoutines(const Target: PActions);
@@ -631,10 +841,13 @@ procedure AddSupportRoutines(const Target: PActions);
     New(PProtoCreator, Init('MATCHRECS', CreatorMATCHRECS)));
 
   Target^.Identifiers^.AddIdentifier(imActionProto,
-    New(PProtoCreator, Init('EACHAREA', CreatorEACHAREA)));
+    New(PProtoCreator, Init('EACHAREA', CreatoreachArea)));
 
   Target^.Identifiers^.AddIdentifier(imActionProto,
     New(PProtoCreator, Init('EACHMSG', CreatorEACHMSG)));
+
+  Target^.Identifiers^.AddIdentifier(imActionProto,
+    New(PProtoCreator, Init('EACHFILE', CreatorEACHFILE)));
 
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto,
     New(PProtoCreator, Init('NADDR', CreatorNADDR)));

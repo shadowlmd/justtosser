@@ -33,6 +33,7 @@ type
                                    epmPAreaFormat,
                                    epmPPointer,
                                    epmTDateTime,
+                                   epmPDateTime,
                                    epmTPackAreaCallback,
                                    epmTRestrictionValueParser,
                                    epmTRestrictionCallback,
@@ -58,9 +59,11 @@ type
                                    epmTTossMessage,
                                    epmTTossMessageToLinks,
                                    epmTTossToBadmail,
+                                   epmPText,
                                    epmTCommandWhen,
                                    epmTCharSet,
-                                   epmVarPointer);
+                                   epmVarPointer,
+                                   epmPSearchRec);
 
  TFunctionResult                = (frString,
                                    frNumber,
@@ -76,6 +79,7 @@ type
                                    frPFormatOutprocessor,
                                    frPAreaFormat,
                                    frPAddress,
+                                   frPText,
                                    frPStreamLinker);
 
  PSections = ^TSections;
@@ -418,6 +422,7 @@ constructor TEntry.Init(const AOriginalName, AName, AParameters: String; const A
     if S = 'PFormatOutprocessor' then Result:=frPFormatOutprocessor else
     if S = 'PAreaFormat'         then Result:=frPAreaFormat else
     if S = 'PAddress'            then Result:=frPAddress else
+    if S = 'PText'            then Result:=frPText else
     if S = 'PStreamLinker'       then Result:=frPStreamLinker else
      Error('unknown function result "' + S + '" (' + Parameters^ + ')');
    end;

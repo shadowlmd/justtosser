@@ -21,6 +21,7 @@ uses
      ccRoot,
      ccSupp,
      ccToken,
+     ccCommon,
 
      jtMHLcmn,
 
@@ -31,6 +32,109 @@ uses
 procedure AddJTAPIProtos(const Target: PActions);
 
 implementation
+
+{ EmptyDirectoryEx(const Path: String; const OnlyFiles: Boolean):
+   Boolean; }
+
+type
+ PEmptyDirectoryEx = ^TEmptyDirectoryEx;
+ TEmptyDirectoryEx = object(TBooleanExpression)
+  _Path: PStringExpression;
+  _OnlyFiles: PBooleanExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TEmptyDirectoryEx.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('EmptyDirectoryEx', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _Path:=Actions^.ParseStringExpression(Tokenizer, True);
+
+  Tokenizer^.Next([tmComma]);
+
+  _OnlyFiles:=Actions^.ParseBooleanExpression(Tokenizer, True);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TEmptyDirectoryEx.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __Path: String;
+  __OnlyFiles: Boolean;
+ begin
+  _Path^.Get(ExecuteData, __Path);
+  _OnlyFiles^.Get(ExecuteData, __OnlyFiles);
+
+  Boolean(Value):=Wizard.EmptyDirectoryEx(__Path, 
+    __OnlyFiles);
+ end;
+
+destructor TEmptyDirectoryEx.Done;
+ begin
+  Dispose(_Path, Done);
+  Dispose(_OnlyFiles, Done);
+
+  inherited Done;
+ end;
+
+{ DistortFileName(var FName: String; const DistortExtension: Boolean):
+   Boolean; }
+
+type
+ PDistortFileName = ^TDistortFileName;
+ TDistortFileName = object(TBooleanExpression)
+  _FName: PStringExpression;
+  _DistortExtension: PBooleanExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TDistortFileName.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('DistortFileName', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _FName:=Actions^.ParseStringExpression(Tokenizer, True);
+
+  if not _FName^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etString);
+
+  Tokenizer^.Next([tmComma]);
+
+  _DistortExtension:=Actions^.ParseBooleanExpression(Tokenizer, True);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TDistortFileName.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __FName: String;
+  __DistortExtension: Boolean;
+ begin
+  _FName^.Get(ExecuteData, __FName);
+  _DistortExtension^.Get(ExecuteData, __DistortExtension);
+
+  Boolean(Value):=Wizard.DistortFileName(__FName, 
+    __DistortExtension);
+
+  _FName^.Assign(ExecuteData, __FName);
+ end;
+
+destructor TDistortFileName.Done;
+ begin
+  Dispose(_FName, Done);
+  Dispose(_DistortExtension, Done);
+
+  inherited Done;
+ end;
 
 { DistortFileExtension(var FName: String): Boolean; }
 
@@ -1244,6 +1348,93 @@ destructor TPackAddress.Done;
   inherited Done;
  end;
 
+{ NewDateTime(var DateTime: PDateTime); }
+
+type
+ PNewDateTime = ^TNewDateTime;
+ TNewDateTime = object(TAction)
+  _DateTime: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TNewDateTime.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('NewDateTime', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _DateTime:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _DateTime^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+function TNewDateTime.Execute(const Data: PExecuteData): TExecuteResult;
+ var
+  __DateTime: PDateTime;
+ begin
+  _DateTime^.Get(Data, __DateTime);
+
+  ccsupp.NewDateTime(__DateTime);
+
+  _DateTime^.Assign(Data, __DateTime);
+
+  Execute:=erOk;
+ end;
+
+destructor TNewDateTime.Done;
+ begin
+  Dispose(_DateTime, Done);
+
+  inherited Done;
+ end;
+
+{ DestroyDateTime(const DateTime: PDateTime); }
+
+type
+ PDestroyDateTime = ^TDestroyDateTime;
+ TDestroyDateTime = object(TAction)
+  _DateTime: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TDestroyDateTime.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('DestroyDateTime', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _DateTime:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+function TDestroyDateTime.Execute(const Data: PExecuteData): TExecuteResult;
+ var
+  __DateTime: PDateTime;
+ begin
+  _DateTime^.Get(Data, __DateTime);
+
+  ccsupp.DestroyDateTime(__DateTime);
+
+  Execute:=erOk;
+ end;
+
+destructor TDestroyDateTime.Done;
+ begin
+  Dispose(_DateTime, Done);
+
+  inherited Done;
+ end;
+
 { UnpackTime(const DateTime: TDateTime; var Hour, Min, Sec: Longint); }
 
 type
@@ -2287,6 +2478,477 @@ destructor TSpeed.Done;
   inherited Done;
  end;
 
+{ NewText(const S: String; const Flags: Word; var rc: Longint):
+   PText; }
+
+type
+ PNewText = ^TNewText;
+ TNewText = object(TNumberExpression)
+  _S: PStringExpression;
+  _Flags: PNumberExpression;
+  _rc: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TNewText.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('NewText', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _S:=Actions^.ParseStringExpression(Tokenizer, True);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Flags:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _rc:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _rc^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TNewText.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __S: String;
+  __Flags: Longint;
+  __rc: Longint;
+ begin
+  _S^.Get(ExecuteData, __S);
+  _Flags^.Get(ExecuteData, __Flags);
+  _rc^.Get(ExecuteData, __rc);
+
+  Longint(Value):=Longint(ccsupp.NewText(__S, 
+    Word(__Flags), 
+    __rc));
+
+  _rc^.Assign(ExecuteData, __rc);
+ end;
+
+destructor TNewText.Done;
+ begin
+  Dispose(_S, Done);
+  Dispose(_Flags, Done);
+  Dispose(_rc, Done);
+
+  inherited Done;
+ end;
+
+{ DestroyText(const F: PText); }
+
+type
+ PDestroyText = ^TDestroyText;
+ TDestroyText = object(TAction)
+  _F: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TDestroyText.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('DestroyText', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _F:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+function TDestroyText.Execute(const Data: PExecuteData): TExecuteResult;
+ var
+  __F: PText;
+ begin
+  _F^.Get(Data, __F);
+
+  ccsupp.DestroyText(__F);
+
+  Execute:=erOk;
+ end;
+
+destructor TDestroyText.Done;
+ begin
+  Dispose(_F, Done);
+
+  inherited Done;
+ end;
+
+{ EofText(const F: PText): Boolean; }
+
+type
+ PEofText = ^TEofText;
+ TEofText = object(TBooleanExpression)
+  _F: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TEofText.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('EofText', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _F:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TEofText.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __F: PText;
+ begin
+  _F^.Get(ExecuteData, __F);
+
+  Boolean(Value):=ccsupp.EofText(__F);
+ end;
+
+destructor TEofText.Done;
+ begin
+  Dispose(_F, Done);
+
+  inherited Done;
+ end;
+
+{ ReadText(const F: PText; var S: String): Boolean; }
+
+type
+ PReadText = ^TReadText;
+ TReadText = object(TBooleanExpression)
+  _F: PNumberExpression;
+  _S: PStringExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TReadText.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('ReadText', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _F:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _S:=Actions^.ParseStringExpression(Tokenizer, True);
+
+  if not _S^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etString);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TReadText.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __F: PText;
+  __S: String;
+ begin
+  _F^.Get(ExecuteData, __F);
+  _S^.Get(ExecuteData, __S);
+
+  Boolean(Value):=ccsupp.ReadText(__F, 
+    __S);
+
+  _S^.Assign(ExecuteData, __S);
+ end;
+
+destructor TReadText.Done;
+ begin
+  Dispose(_F, Done);
+  Dispose(_S, Done);
+
+  inherited Done;
+ end;
+
+{ WriteText(const F: PText; const S: String): Boolean; }
+
+type
+ PWriteText = ^TWriteText;
+ TWriteText = object(TBooleanExpression)
+  _F: PNumberExpression;
+  _S: PStringExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TWriteText.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('WriteText', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _F:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _S:=Actions^.ParseStringExpression(Tokenizer, True);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TWriteText.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __F: PText;
+  __S: String;
+ begin
+  _F^.Get(ExecuteData, __F);
+  _S^.Get(ExecuteData, __S);
+
+  Boolean(Value):=ccsupp.WriteText(__F, 
+    __S);
+ end;
+
+destructor TWriteText.Done;
+ begin
+  Dispose(_F, Done);
+  Dispose(_S, Done);
+
+  inherited Done;
+ end;
+
+{ FindFirst(const Path: String; Attr: Word; var F: PSearchRec; var
+   rc: Longint); }
+
+type
+ PFindFirst = ^TFindFirst;
+ TFindFirst = object(TAction)
+  _Path: PStringExpression;
+  _Attr: PNumberExpression;
+  _F: PNumberExpression;
+  _rc: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TFindFirst.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('FindFirst', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _Path:=Actions^.ParseStringExpression(Tokenizer, True);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Attr:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _F:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _F^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmComma]);
+
+  _rc:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _rc^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+function TFindFirst.Execute(const Data: PExecuteData): TExecuteResult;
+ var
+  __Path: String;
+  __Attr: Longint;
+  __F: PSearchRec;
+  __rc: Longint;
+ begin
+  _Path^.Get(Data, __Path);
+  _Attr^.Get(Data, __Attr);
+  _F^.Get(Data, __F);
+  _rc^.Get(Data, __rc);
+
+  ccsupp.FindFirst(__Path, 
+    Word(__Attr), 
+    __F, 
+    __rc);
+
+  _F^.Assign(Data, __F);
+  _rc^.Assign(Data, __rc);
+
+  Execute:=erOk;
+ end;
+
+destructor TFindFirst.Done;
+ begin
+  Dispose(_Path, Done);
+  Dispose(_Attr, Done);
+  Dispose(_F, Done);
+  Dispose(_rc, Done);
+
+  inherited Done;
+ end;
+
+{ FindNext(const F: PSearchRec; var rc: Longint); }
+
+type
+ PFindNext = ^TFindNext;
+ TFindNext = object(TAction)
+  _F: PNumberExpression;
+  _rc: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TFindNext.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('FindNext', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _F:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _rc:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _rc^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+function TFindNext.Execute(const Data: PExecuteData): TExecuteResult;
+ var
+  __F: PSearchRec;
+  __rc: Longint;
+ begin
+  _F^.Get(Data, __F);
+  _rc^.Get(Data, __rc);
+
+  ccsupp.FindNext(__F, 
+    __rc);
+
+  _rc^.Assign(Data, __rc);
+
+  Execute:=erOk;
+ end;
+
+destructor TFindNext.Done;
+ begin
+  Dispose(_F, Done);
+  Dispose(_rc, Done);
+
+  inherited Done;
+ end;
+
+{ FindClose(const F: PSearchRec; var rc: Longint); }
+
+type
+ PFindClose = ^TFindClose;
+ TFindClose = object(TAction)
+  _F: PNumberExpression;
+  _rc: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TFindClose.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('FindClose', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _F:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _rc:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _rc^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+function TFindClose.Execute(const Data: PExecuteData): TExecuteResult;
+ var
+  __F: PSearchRec;
+  __rc: Longint;
+ begin
+  _F^.Get(Data, __F);
+  _rc^.Get(Data, __rc);
+
+  ccsupp.FindClose(__F, 
+    __rc);
+
+  _rc^.Assign(Data, __rc);
+
+  Execute:=erOk;
+ end;
+
+destructor TFindClose.Done;
+ begin
+  Dispose(_F, Done);
+  Dispose(_rc, Done);
+
+  inherited Done;
+ end;
+
+{ FindGetName(const F: PSearchRec): String; }
+
+type
+ PFindGetName = ^TFindGetName;
+ TFindGetName = object(TStringExpression)
+  _F: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TFindGetName.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('FindGetName', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _F:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TFindGetName.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __F: PSearchRec;
+ begin
+  _F^.Get(ExecuteData, __F);
+
+  String(Value):=ccsupp.FindGetName(__F);
+ end;
+
+destructor TFindGetName.Done;
+ begin
+  Dispose(_F, Done);
+
+  inherited Done;
+ end;
+
 { IdentifyReader(const FName: String): PFormatReader; }
 
 type
@@ -3058,6 +3720,248 @@ procedure TIsValidDateTime.Get(const ExecuteData: PExecuteData; var Value);
 destructor TIsValidDateTime.Done;
  begin
   Dispose(_DateTime, Done);
+
+  inherited Done;
+ end;
+
+{ GetDateTime(const DateTime: TDateTime; var Hour, Min, Sec, Sec100,
+   Day, Month, Year: Word); }
+
+type
+ PGetDateTime = ^TGetDateTime;
+ TGetDateTime = object(TAction)
+  _DateTime: PNumberExpression;
+  _Hour: PNumberExpression;
+  _Min: PNumberExpression;
+  _Sec: PNumberExpression;
+  _Sec100: PNumberExpression;
+  _Day: PNumberExpression;
+  _Month: PNumberExpression;
+  _Year: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TGetDateTime.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('GetDateTime', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _DateTime:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Hour:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _Hour^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Min:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _Min^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Sec:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _Sec^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Sec100:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _Sec100^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Day:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _Day^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Month:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _Month^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Year:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _Year^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+function TGetDateTime.Execute(const Data: PExecuteData): TExecuteResult;
+ var
+  __DateTime: PDateTime;
+  __Hour: Longint;
+  __Min: Longint;
+  __Sec: Longint;
+  __Sec100: Longint;
+  __Day: Longint;
+  __Month: Longint;
+  __Year: Longint;
+ begin
+  _DateTime^.Get(Data, __DateTime);
+  _Hour^.Get(Data, __Hour);
+  _Min^.Get(Data, __Min);
+  _Sec^.Get(Data, __Sec);
+  _Sec100^.Get(Data, __Sec100);
+  _Day^.Get(Data, __Day);
+  _Month^.Get(Data, __Month);
+  _Year^.Get(Data, __Year);
+
+  jtMHLcmn.GetDateTime(__DateTime^, 
+    Word(__Hour), 
+    Word(__Min), 
+    Word(__Sec), 
+    Word(__Sec100), 
+    Word(__Day), 
+    Word(__Month), 
+    Word(__Year));
+
+  _Hour^.Assign(Data, __Hour);
+  _Min^.Assign(Data, __Min);
+  _Sec^.Assign(Data, __Sec);
+  _Sec100^.Assign(Data, __Sec100);
+  _Day^.Assign(Data, __Day);
+  _Month^.Assign(Data, __Month);
+  _Year^.Assign(Data, __Year);
+
+  Execute:=erOk;
+ end;
+
+destructor TGetDateTime.Done;
+ begin
+  Dispose(_DateTime, Done);
+  Dispose(_Hour, Done);
+  Dispose(_Min, Done);
+  Dispose(_Sec, Done);
+  Dispose(_Sec100, Done);
+  Dispose(_Day, Done);
+  Dispose(_Month, Done);
+  Dispose(_Year, Done);
+
+  inherited Done;
+ end;
+
+{ SetDateTime(var DateTime: TDateTime; const Hour, Min, Sec, Sec100,
+   Day, Month, Year: Word); }
+
+type
+ PSetDateTime = ^TSetDateTime;
+ TSetDateTime = object(TAction)
+  _DateTime: PNumberExpression;
+  _Hour: PNumberExpression;
+  _Min: PNumberExpression;
+  _Sec: PNumberExpression;
+  _Sec100: PNumberExpression;
+  _Day: PNumberExpression;
+  _Month: PNumberExpression;
+  _Year: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TSetDateTime.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('SetDateTime', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _DateTime:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _DateTime^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Hour:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Min:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Sec:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Sec100:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Day:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Month:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Year:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+function TSetDateTime.Execute(const Data: PExecuteData): TExecuteResult;
+ var
+  __DateTime: PDateTime;
+  __Hour: Longint;
+  __Min: Longint;
+  __Sec: Longint;
+  __Sec100: Longint;
+  __Day: Longint;
+  __Month: Longint;
+  __Year: Longint;
+ begin
+  _DateTime^.Get(Data, __DateTime);
+  _Hour^.Get(Data, __Hour);
+  _Min^.Get(Data, __Min);
+  _Sec^.Get(Data, __Sec);
+  _Sec100^.Get(Data, __Sec100);
+  _Day^.Get(Data, __Day);
+  _Month^.Get(Data, __Month);
+  _Year^.Get(Data, __Year);
+
+  jtMHLcmn.SetDateTime(__DateTime^, 
+    Word(__Hour), 
+    Word(__Min), 
+    Word(__Sec), 
+    Word(__Sec100), 
+    Word(__Day), 
+    Word(__Month), 
+    Word(__Year));
+
+  Execute:=erOk;
+ end;
+
+destructor TSetDateTime.Done;
+ begin
+  Dispose(_DateTime, Done);
+  Dispose(_Hour, Done);
+  Dispose(_Min, Done);
+  Dispose(_Sec, Done);
+  Dispose(_Sec100, Done);
+  Dispose(_Day, Done);
+  Dispose(_Month, Done);
+  Dispose(_Year, Done);
 
   inherited Done;
  end;
@@ -3951,6 +4855,16 @@ destructor TGetAttributesShortNames.Done;
   inherited Done;
  end;
 
+function CreatorEMPTYDIRECTORYEX(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorEMPTYDIRECTORYEX:=New(PEmptyDirectoryEx, Init(Tokenizer, Actions));
+ end;
+
+function CreatorDISTORTFILENAME(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorDISTORTFILENAME:=New(PDistortFileName, Init(Tokenizer, Actions));
+ end;
+
 function CreatorDISTORTFILEEXTENSION(const Tokenizer, Actions: Pointer): Pointer;
  begin
   CreatorDISTORTFILEEXTENSION:=New(PDistortFileExtension, Init(Tokenizer, Actions));
@@ -4076,6 +4990,16 @@ function CreatorPACKADDRESS(const Tokenizer, Actions: Pointer): Pointer;
   CreatorPACKADDRESS:=New(PPackAddress, Init(Tokenizer, Actions));
  end;
 
+function CreatorNEWDATETIME(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorNEWDATETIME:=New(PNewDateTime, Init(Tokenizer, Actions));
+ end;
+
+function CreatorDESTROYDATETIME(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorDESTROYDATETIME:=New(PDestroyDateTime, Init(Tokenizer, Actions));
+ end;
+
 function CreatorUNPACKTIME(const Tokenizer, Actions: Pointer): Pointer;
  begin
   CreatorUNPACKTIME:=New(PUnpackTime, Init(Tokenizer, Actions));
@@ -4159,6 +5083,51 @@ function CreatorCARBON(const Tokenizer, Actions: Pointer): Pointer;
 function CreatorSPEED(const Tokenizer, Actions: Pointer): Pointer;
  begin
   CreatorSPEED:=New(PSpeed, Init(Tokenizer, Actions));
+ end;
+
+function CreatorNEWTEXT(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorNEWTEXT:=New(PNewText, Init(Tokenizer, Actions));
+ end;
+
+function CreatorDESTROYTEXT(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorDESTROYTEXT:=New(PDestroyText, Init(Tokenizer, Actions));
+ end;
+
+function CreatorEOFTEXT(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorEOFTEXT:=New(PEofText, Init(Tokenizer, Actions));
+ end;
+
+function CreatorREADTEXT(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorREADTEXT:=New(PReadText, Init(Tokenizer, Actions));
+ end;
+
+function CreatorWRITETEXT(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorWRITETEXT:=New(PWriteText, Init(Tokenizer, Actions));
+ end;
+
+function CreatorFINDFIRST(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorFINDFIRST:=New(PFindFirst, Init(Tokenizer, Actions));
+ end;
+
+function CreatorFINDNEXT(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorFINDNEXT:=New(PFindNext, Init(Tokenizer, Actions));
+ end;
+
+function CreatorFINDCLOSE(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorFINDCLOSE:=New(PFindClose, Init(Tokenizer, Actions));
+ end;
+
+function CreatorFINDGETNAME(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorFINDGETNAME:=New(PFindGetName, Init(Tokenizer, Actions));
  end;
 
 function CreatorIDENTIFYREADER(const Tokenizer, Actions: Pointer): Pointer;
@@ -4249,6 +5218,16 @@ function CreatorISREALDATETIME(const Tokenizer, Actions: Pointer): Pointer;
 function CreatorISVALIDDATETIME(const Tokenizer, Actions: Pointer): Pointer;
  begin
   CreatorISVALIDDATETIME:=New(PIsValidDateTime, Init(Tokenizer, Actions));
+ end;
+
+function CreatorGETDATETIME(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorGETDATETIME:=New(PGetDateTime, Init(Tokenizer, Actions));
+ end;
+
+function CreatorSETDATETIME(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorSETDATETIME:=New(PSetDateTime, Init(Tokenizer, Actions));
  end;
 
 function CreatorGETCURRENTDATETIME(const Tokenizer, Actions: Pointer): Pointer;
@@ -4350,6 +5329,10 @@ function CreatorGETATTRIBUTESSHORTNAMES(const Tokenizer, Actions: Pointer): Poin
 
 procedure AddJTAPIProtos(const Target: PActions);
  begin
+  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('EMPTYDIRECTORYEX',
+    CreatorEMPTYDIRECTORYEX)));
+  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('DISTORTFILENAME',
+    CreatorDISTORTFILENAME)));
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('DISTORTFILEEXTENSION',
     CreatorDISTORTFILEEXTENSION)));
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('DISTORTFILEEXTENSIONLASTLETTER',
@@ -4381,6 +5364,8 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('PACKAREAFORMAT', CreatorPACKAREAFORMAT)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('UNPACKADDRESS', CreatorUNPACKADDRESS)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('PACKADDRESS', CreatorPACKADDRESS)));
+  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('NEWDATETIME', CreatorNEWDATETIME)));
+  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('DESTROYDATETIME', CreatorDESTROYDATETIME)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('UNPACKTIME', CreatorUNPACKTIME)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('UNPACKDATE', CreatorUNPACKDATE)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('UNPACKDATETIME', CreatorUNPACKDATETIME)));
@@ -4398,6 +5383,15 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('DEC', CreatorDEC)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('CARBON', CreatorCARBON)));
   Target^.Identifiers^.AddIdentifier(imStringExpressionProto, New(PProtoCreator, Init('SPEED', CreatorSPEED)));
+  Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('NEWTEXT', CreatorNEWTEXT)));
+  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('DESTROYTEXT', CreatorDESTROYTEXT)));
+  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('EOFTEXT', CreatorEOFTEXT)));
+  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('READTEXT', CreatorREADTEXT)));
+  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('WRITETEXT', CreatorWRITETEXT)));
+  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('FINDFIRST', CreatorFINDFIRST)));
+  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('FINDNEXT', CreatorFINDNEXT)));
+  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('FINDCLOSE', CreatorFINDCLOSE)));
+  Target^.Identifiers^.AddIdentifier(imStringExpressionProto, New(PProtoCreator, Init('FINDGETNAME', CreatorFINDGETNAME)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('IDENTIFYREADER',
     CreatorIDENTIFYREADER)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('IDENTIFYREADERNOEXTCARE',
@@ -4427,6 +5421,8 @@ procedure AddJTAPIProtos(const Target: PActions);
     CreatorISREALDATETIME)));
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('ISVALIDDATETIME',
     CreatorISVALIDDATETIME)));
+  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('GETDATETIME', CreatorGETDATETIME)));
+  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('SETDATETIME', CreatorSETDATETIME)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('GETCURRENTDATETIME',
     CreatorGETCURRENTDATETIME)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('DATETIMETODOSDATETIME',

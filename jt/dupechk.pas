@@ -126,7 +126,7 @@ procedure PluginHandleConfigSwitch(const Keyword: String; Value: String; const L
     if DupeCheckerResourceFile <> nil then
      jt.linker.Error(Linker, 'redefinition of DUPES');
 
-    DupeCheckerResourceFile:=jt.rf.Create(jt.linker.ParseStringToken(Linker, Value), rffNone);
+    DupeCheckerResourceFile:=jt.rf.Create(jt.linker.ParseStringToken(Linker, Value), rffForcedPack);
 
     if DupeCheckerResourceFile = nil then
      jt.linker.Error(Linker, 'failed to create resourcefile object');

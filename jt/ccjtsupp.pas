@@ -21,7 +21,7 @@ type
  end;
 
 const
- DefaultNumberVariables: array[1..79] of TDefaultNumberVariable = (
+ DefaultNumberVariables: array[1..91] of TDefaultNumberVariable = (
  { jtMHL constants }
   (Name: 'MANONE'; Value: maNone),
   (Name: 'MAPRIVATE'; Value: maPrivate),
@@ -103,7 +103,27 @@ const
   (Name: 'EOONOTSCANNABLEATTRIBUTES'; Value: eooNotScannableAttributes),
   (Name: 'EOOSETSCANNEDATTRIBUTES'; Value: eooSetScannedAttributes),
   (Name: 'EOOGETLASTREAD'; Value: eooGetLastRead),
-  (Name: 'EOOSETLASTREAD'; Value: eooSetLastRead));
+  (Name: 'EOOSETLASTREAD'; Value: eooSetLastRead),
+ { Text constants }
+  (Name: 'TFOPEN'; Value: $0001),
+  (Name: 'TFCREATE'; Value: $0002),
+  (Name: 'TFAPPEND'; Value: $0004),
+ { Recoder constants}
+  (Name: 'RECODEHEADER'; Value: $0001),
+  (Name: 'RECODEFORCE'; Value: $0002),
+ { FindFirst constants}
+  (Name: 'FFREADONLY'; Value: $0001),
+  (Name: 'FFHIDDEN'; Value: $0002),
+  (Name: 'FFSYSFILE'; Value: $0004),
+  (Name: 'FFVOLUMEID'; Value: $0008),
+  (Name: 'FFDIRECTORY'; Value: $0010),
+  (Name: 'FFARCHIVE'; Value: $0020),
+{$IFDEF OS2}
+  (Name: 'FFANYFILE'; Value: $0037)
+{$ELSE}
+  (Name: 'FFANYFILE'; Value: $003F)
+{$ENDIF}
+  );
 
 function String2Char(const S: String): Char;
 function String2CharSet(const S: String): PCharSet;

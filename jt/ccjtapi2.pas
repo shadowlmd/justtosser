@@ -21,6 +21,7 @@ uses
      ccRoot,
      ccSupp,
      ccToken,
+     ccCommon,
 
      jtMHLcmn,
 
@@ -31,6 +32,45 @@ uses
 procedure AddJTAPIProtos(const Target: PActions);
 
 implementation
+
+{ msgpGetTextSize(const p: Pointer): Longint; }
+
+type
+ PmsgpGetTextSize = ^TmsgpGetTextSize;
+ TmsgpGetTextSize = object(TNumberExpression)
+  _p: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TmsgpGetTextSize.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('msgpGetTextSize', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _p:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TmsgpGetTextSize.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __p: Pointer;
+ begin
+  _p^.Get(ExecuteData, __p);
+
+  Longint(Value):=Longint(jt.msg.p.GetTextSize(__p));
+ end;
+
+destructor TmsgpGetTextSize.Done;
+ begin
+  Dispose(_p, Done);
+
+  inherited Done;
+ end;
 
 { msgpSetTextPos(const p: Pointer; const NewPos: Longint); }
 
@@ -4691,45 +4731,9 @@ procedure TstCreate.Get(const ExecuteData: PExecuteData; var Value);
   Longint(Value):=Longint(jt.st.Create);
  end;
 
-{ stDestroy(const st: Pointer); }
-
-type
- PstDestroy = ^TstDestroy;
- TstDestroy = object(TAction)
-  _st: PNumberExpression;
-
-  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
-  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
-  destructor Done; virtual;
- end;
-
-constructor TstDestroy.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+function CreatorMSGPGETTEXTSIZE(const Tokenizer, Actions: Pointer): Pointer;
  begin
-  inherited Init('stDestroy', Actions);
-
-  Tokenizer^.Next([tmOpenBracket]);
-
-  _st:=Actions^.ParseNumberExpression(Tokenizer, True, []);
-
-  Tokenizer^.Next([tmCloseBracket]);
- end;
-
-function TstDestroy.Execute(const Data: PExecuteData): TExecuteResult;
- var
-  __st: Pointer;
- begin
-  _st^.Get(Data, __st);
-
-  jt.st.Destroy(__st);
-
-  Execute:=erOk;
- end;
-
-destructor TstDestroy.Done;
- begin
-  Dispose(_st, Done);
-
-  inherited Done;
+  CreatorMSGPGETTEXTSIZE:=New(PmsgpGetTextSize, Init(Tokenizer, Actions));
  end;
 
 function CreatorMSGPSETTEXTPOS(const Tokenizer, Actions: Pointer): Pointer;
@@ -5232,15 +5236,12 @@ function CreatorSTCREATE(const Tokenizer, Actions: Pointer): Pointer;
   CreatorSTCREATE:=New(PstCreate, Init('stCreate', Actions));
  end;
 
-function CreatorSTDESTROY(const Tokenizer, Actions: Pointer): Pointer;
- begin
-  CreatorSTDESTROY:=New(PstDestroy, Init(Tokenizer, Actions));
- end;
-
 { AddJTAPIProtos }
 
 procedure AddJTAPIProtos(const Target: PActions);
  begin
+  Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('MSGPGETTEXTSIZE',
+    CreatorMSGPGETTEXTSIZE)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('MSGPSETTEXTPOS', CreatorMSGPSETTEXTPOS)));
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('MSGPENDOFMESSAGE',
     CreatorMSGPENDOFMESSAGE)));
@@ -5375,7 +5376,6 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('OMAT', CreatorOMAT)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('OMGETPLUGIN', CreatorOMGETPLUGIN)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('STCREATE', CreatorSTCREATE)));
-  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('STDESTROY', CreatorSTDESTROY)));
  end;
 
 end.

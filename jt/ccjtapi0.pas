@@ -21,6 +21,7 @@ uses
      ccRoot,
      ccSupp,
      ccToken,
+     ccCommon,
 
      jtMHLcmn,
 
@@ -659,6 +660,19 @@ destructor Tcorembi.Done;
   Dispose(_id, Done);
 
   inherited Done;
+ end;
+
+{ coreGetScriptsPath: String; }
+
+type
+ PcoreGetScriptsPath = ^TcoreGetScriptsPath;
+ TcoreGetScriptsPath = object(TStringExpression)
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+ end;
+
+procedure TcoreGetScriptsPath.Get(const ExecuteData: PExecuteData; var Value);
+ begin
+  String(Value):=jt.core.GetScriptsPath;
  end;
 
 { linkervCreate: Pointer; }
@@ -4143,54 +4157,6 @@ destructor TlinkDestroyLinkArea.Done;
   inherited Done;
  end;
 
-{ linkCloneLinkArea(const Link, LinkArea: Pointer): Pointer; }
-
-type
- PlinkCloneLinkArea = ^TlinkCloneLinkArea;
- TlinkCloneLinkArea = object(TNumberExpression)
-  _Link: PNumberExpression;
-  _LinkArea: PNumberExpression;
-
-  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
-  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
-  destructor Done; virtual;
- end;
-
-constructor TlinkCloneLinkArea.Init(const Tokenizer: PTokenizer; const Actions: PActions);
- begin
-  inherited Init('linkCloneLinkArea', Actions);
-
-  Tokenizer^.Next([tmOpenBracket]);
-
-  _Link:=Actions^.ParseNumberExpression(Tokenizer, True, []);
-
-  Tokenizer^.Next([tmComma]);
-
-  _LinkArea:=Actions^.ParseNumberExpression(Tokenizer, True, []);
-
-  Tokenizer^.Next([tmCloseBracket]);
- end;
-
-procedure TlinkCloneLinkArea.Get(const ExecuteData: PExecuteData; var Value);
- var
-  __Link: Pointer;
-  __LinkArea: Pointer;
- begin
-  _Link^.Get(ExecuteData, __Link);
-  _LinkArea^.Get(ExecuteData, __LinkArea);
-
-  Longint(Value):=Longint(jt.link.CloneLinkArea(__Link, 
-    __LinkArea));
- end;
-
-destructor TlinkCloneLinkArea.Done;
- begin
-  Dispose(_Link, Done);
-  Dispose(_LinkArea, Done);
-
-  inherited Done;
- end;
-
 function CreatorCOREGETMAINADDRESS(const Tokenizer, Actions: Pointer): Pointer;
  begin
   CreatorCOREGETMAINADDRESS:=New(PcoreGetMainAddress, Init(Tokenizer, Actions));
@@ -4309,6 +4275,11 @@ function CreatorCORESEEKFORMAT(const Tokenizer, Actions: Pointer): Pointer;
 function CreatorCOREMBI(const Tokenizer, Actions: Pointer): Pointer;
  begin
   CreatorCOREMBI:=New(Pcorembi, Init(Tokenizer, Actions));
+ end;
+
+function CreatorCOREGETSCRIPTSPATH(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorCOREGETSCRIPTSPATH:=New(PcoreGetScriptsPath, Init('coreGetScriptsPath', Actions));
  end;
 
 function CreatorLINKERVCREATE(const Tokenizer, Actions: Pointer): Pointer;
@@ -4691,11 +4662,6 @@ function CreatorLINKDESTROYLINKAREA(const Tokenizer, Actions: Pointer): Pointer;
   CreatorLINKDESTROYLINKAREA:=New(PlinkDestroyLinkArea, Init(Tokenizer, Actions));
  end;
 
-function CreatorLINKCLONELINKAREA(const Tokenizer, Actions: Pointer): Pointer;
- begin
-  CreatorLINKCLONELINKAREA:=New(PlinkCloneLinkArea, Init(Tokenizer, Actions));
- end;
-
 { AddJTAPIProtos }
 
 procedure AddJTAPIProtos(const Target: PActions);
@@ -4739,6 +4705,8 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('CORESEEKFORMAT',
     CreatorCORESEEKFORMAT)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('COREMBI', CreatorCOREMBI)));
+  Target^.Identifiers^.AddIdentifier(imStringExpressionProto, New(PProtoCreator, Init('COREGETSCRIPTSPATH',
+    CreatorCOREGETSCRIPTSPATH)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('LINKERVCREATE',
     CreatorLINKERVCREATE)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('LINKERVDESTROY', CreatorLINKERVDESTROY)));
@@ -4869,8 +4837,6 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('LINKOML', CreatorLINKOML)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('LINKDESTROYLINKAREA',
     CreatorLINKDESTROYLINKAREA)));
-  Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('LINKCLONELINKAREA',
-    CreatorLINKCLONELINKAREA)));
  end;
 
 end.

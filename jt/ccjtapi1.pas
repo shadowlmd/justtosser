@@ -21,6 +21,7 @@ uses
      ccRoot,
      ccSupp,
      ccToken,
+     ccCommon,
 
      jtMHLcmn,
 
@@ -31,6 +32,54 @@ uses
 procedure AddJTAPIProtos(const Target: PActions);
 
 implementation
+
+{ linkCloneLinkArea(const Link, LinkArea: Pointer): Pointer; }
+
+type
+ PlinkCloneLinkArea = ^TlinkCloneLinkArea;
+ TlinkCloneLinkArea = object(TNumberExpression)
+  _Link: PNumberExpression;
+  _LinkArea: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TlinkCloneLinkArea.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('linkCloneLinkArea', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _Link:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _LinkArea:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TlinkCloneLinkArea.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __Link: Pointer;
+  __LinkArea: Pointer;
+ begin
+  _Link^.Get(ExecuteData, __Link);
+  _LinkArea^.Get(ExecuteData, __LinkArea);
+
+  Longint(Value):=Longint(jt.link.CloneLinkArea(__Link, 
+    __LinkArea));
+ end;
+
+destructor TlinkCloneLinkArea.Done;
+ begin
+  Dispose(_Link, Done);
+  Dispose(_LinkArea, Done);
+
+  inherited Done;
+ end;
 
 { linkIndexOf(const Link: Pointer): Longint; }
 
@@ -4446,43 +4495,9 @@ destructor TmsgpGetTextPos.Done;
   inherited Done;
  end;
 
-{ msgpGetTextSize(const p: Pointer): Longint; }
-
-type
- PmsgpGetTextSize = ^TmsgpGetTextSize;
- TmsgpGetTextSize = object(TNumberExpression)
-  _p: PNumberExpression;
-
-  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
-  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
-  destructor Done; virtual;
- end;
-
-constructor TmsgpGetTextSize.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+function CreatorLINKCLONELINKAREA(const Tokenizer, Actions: Pointer): Pointer;
  begin
-  inherited Init('msgpGetTextSize', Actions);
-
-  Tokenizer^.Next([tmOpenBracket]);
-
-  _p:=Actions^.ParseNumberExpression(Tokenizer, True, []);
-
-  Tokenizer^.Next([tmCloseBracket]);
- end;
-
-procedure TmsgpGetTextSize.Get(const ExecuteData: PExecuteData; var Value);
- var
-  __p: Pointer;
- begin
-  _p^.Get(ExecuteData, __p);
-
-  Longint(Value):=Longint(jt.msg.p.GetTextSize(__p));
- end;
-
-destructor TmsgpGetTextSize.Done;
- begin
-  Dispose(_p, Done);
-
-  inherited Done;
+  CreatorLINKCLONELINKAREA:=New(PlinkCloneLinkArea, Init(Tokenizer, Actions));
  end;
 
 function CreatorLINKINDEXOF(const Tokenizer, Actions: Pointer): Pointer;
@@ -4985,15 +5000,12 @@ function CreatorMSGPGETTEXTPOS(const Tokenizer, Actions: Pointer): Pointer;
   CreatorMSGPGETTEXTPOS:=New(PmsgpGetTextPos, Init(Tokenizer, Actions));
  end;
 
-function CreatorMSGPGETTEXTSIZE(const Tokenizer, Actions: Pointer): Pointer;
- begin
-  CreatorMSGPGETTEXTSIZE:=New(PmsgpGetTextSize, Init(Tokenizer, Actions));
- end;
-
 { AddJTAPIProtos }
 
 procedure AddJTAPIProtos(const Target: PActions);
  begin
+  Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('LINKCLONELINKAREA',
+    CreatorLINKCLONELINKAREA)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('LINKINDEXOF', CreatorLINKINDEXOF)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('AREAKILLEDAT', CreatorAREAKILLEDAT)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('AREAKILLEDCOUNT',
@@ -5131,8 +5143,6 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('MSGPPUTSTRING', CreatorMSGPPUTSTRING)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('MSGPGETTEXTPOS',
     CreatorMSGPGETTEXTPOS)));
-  Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('MSGPGETTEXTSIZE',
-    CreatorMSGPGETTEXTSIZE)));
  end;
 
 end.

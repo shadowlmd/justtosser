@@ -161,7 +161,7 @@ function PreprocessIsOur(const FName: String): Boolean; export;
 
 function OutprocessBundle(const Source, Destination: String; const Archiver: Pointer): Boolean; export;
  var
-  Cmdline: String;
+  Cmdline, LastDir: String;
   rc: Longint;
   F: Text;
  begin
@@ -183,7 +183,10 @@ function OutprocessBundle(const Source, Destination: String; const Archiver: Poi
     Exit;
    end;
 
-  ReplaceEx(Cmdline, '%f', Source);
+  //from todo
+  ReplaceEx(Cmdline, '%f', JustFilename(Source));
+  //ReplaceEx(Cmdline, '%f', Source);
+  //end
   ReplaceEx(Cmdline, '%a', Destination);
 
   if Pos('%SA', StUpcase(Cmdline)) > 0 then
@@ -208,7 +211,21 @@ function OutprocessBundle(const Source, Destination: String; const Archiver: Poi
      if IOResult <> 0 then;
     end;
 
+  //from todo
+  if IOResult <> 0 then;
+
+  GetDir(0, LastDir);
+
+  if IOResult <> 0 then;
+
+  ChDir(RemoveBackSlash(JustPathname(Source)));
+
   jt.Execute(Cmdline, rc, jt.arc.Quiet);
+
+  if IOResult <> 0 then;
+
+  ChDir(LastDir);
+  //end
 
   if rc <> 0 then
    jt.Report('Failed to "' + Cmdline + '", rc=' + Long2Str(rc), True)

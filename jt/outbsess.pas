@@ -481,6 +481,13 @@ procedure TSession.DestroyNetmailWriter;
 
     NetmailWriter:=nil;
 
+    //
+    if Flags and osfQueue = 0 then
+     if GetBusy or not SetBusy(True) then
+      MoveToQueue(NetmailFName)
+     else
+      Outprocess(NetmailFName, True);
+
     if NetmailDirectly then
      SetBusy(False);
    end;

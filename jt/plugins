@@ -12,9 +12,10 @@
 ;  /NOCOMPILE           - no compile
 ;  /NOCOPY              - no copy
 
-Valid "^(release|station|backup|no(update|compile|copy))$"
+Valid "^(release|station|backup|snapshot|no(update|compile|copy))$"
 
-if "release" Release Yes
+UpdateBuild No
+if "release|snapshot" Release Yes
 if "release" UpdateBuild Yes
 
 if "backup" undefine "release"
@@ -23,7 +24,7 @@ if "backup" define "noupdate"
 if "backup" define "nocompile"
 if "backup" define "nocopy"
 
-if "noupdate|station" UpdateBuild No
+if "snapshot|noupdate|station" UpdateBuild No
 
 ;
 ; compile modules?
@@ -33,6 +34,7 @@ CompileModules Yes
 
 if "(station|nocompile)" CompileModules No
 
+execbefore "nullp apigen\apigen"
 ;ifnot "(station|nocompile)" execbefore "rica bp.tp bpc.cfg /CP > nul"
 
 ;
@@ -57,54 +59,59 @@ if "nocopy" CopyModulesSource No
 ;
 
 if "release" CleanupDirectory "Release\"
-if "station" CleanupDirectory "F:\Fido\JT\1\Plugins.W32\"
-;if "release" CleanupDirectory "E:\Engine\JT\Release\W32\"
+;if "station" CleanupDirectory "F:\Fido\JT\1\Plugins.W32\"
+if "release" CleanupDirectory "Release\W32\"
 ;if "release" CleanupDirectory "E:\Engine\JT\Release\OS2\"
 ;if "release" CleanupDirectory "E:\Engine\JT\Release\DOS\"
-;if "release" CleanupDirectory "E:\Engine\JT\Release\Common\"
-;if "release" CleanupDirectory "E:\Engine\JT\Release\Develop\"
+if "release" CleanupDirectory "Release\Common\"
+if "release" CleanupDirectory "Release\Develop\"
+if "release" CleanupDirectory "out.w32\"
+if "release" CleanupDirectory "out.w32\units\"
 ;if "release" CleanupDirectory "E:\Engine\JT\New\Plugins.W32\"
 
 ;
 ; create directories
 ;
 
+CleanupDirectory "E:\vp21\out.w32\units\"
 CreateDirectory "Release\W32\Plugins.W32\"
-CreateDirectory "Release\OS2\Plugins.OS2\"
-CreateDirectory "Release\DOS\Plugins.DOS\"
+;CreateDirectory "E:\Engine\JT\Release\OS2\Plugins.OS2\"
+;CreateDirectory "E:\Engine\JT\Release\DOS\Plugins.DOS\"
 CreateDirectory "Release\Common\Doc\"
 CreateDirectory "Release\Common\Template\"
+CreateDirectory "Release\Common\Scripts\"
 CreateDirectory "Release\Common\Utils\"
 CreateDirectory "Release\Develop\BP\"
 CreateDirectory "Release\Develop\VP\"
 CreateDirectory "Release\Kernel\"
-CreateDirectory "F:\Fido\JT\1\Plugins.W32\"
+CreateDirectory "out.w32\units\"
+;CreateDirectory "F:\Fido\JT\1\Plugins.W32\"
 
 ;
 ; defining platforms
 ;
 
-Platform "W" "W32" "OUT.W32\" "..\vpcp.exe vpc -vvp.vpo -q -cw -B @switches @fname"
-Platform "O" "OS2" "OUT.OS2\" "..\vpcp.exe vpc -vvp.vpo -q -co -B @switches @fname"
-Platform "D" "DOS" "OUT.DOS\" "E:\BP\Bin\bpc.exe -q -cp -B @switches @fname"
+Platform "W" "W32" "E:\VP21\JT\OUT.W32\" "vpcp.exe vpc -vvp.vpo -B -M -q -cw @switches @fname"
+;Platform "O" "OS2" "E:\Engine\JT\OUT.OS2\" "C:\Tools\vpcp.exe vpc -vvp.vpo -q -co -B @switches @fname"
+;Platform "D" "DOS" "E:\Engine\JT\OUT.DOS\" "E:\BP\Bin\bpc.exe -q -cp -B @switches @fname"
 
 ;
 ; defining targets for copy
 ;
 
-if "(release|station)" CopyExecutableTo "W" "F:\Fido\JT\1\jt32.exe"
-if "(release|station)" CopyLibraryTo "W" "F:\Fido\JT\1\Plugins.W32\"
+if "(snapshot|release|station)" CopyExecutableTo "W" "E:\Modem\JT\jt32.exe"
+;if "(release|station)" CopyLibraryTo "W" "F:\Fido\JT\1\Plugins.W32\"
 
-if "release" CopyExecutableTo "W" "Release\W32\jt32.exe"
-if "release" CopyLibraryTo "W" "Release\W32\Plugins.W32\"
+if "snapshot|release" CopyExecutableTo "W" "Release\W32\jt32.exe"
+if "snapshot|release" CopyLibraryTo "W" "Release\W32\Plugins.W32\"
 
-if "release" CopyExecutableTo "O" "Release\OS2\jt2.exe"
-if "release" CopyLibraryTo "O" "Release\OS2\Plugins.OS2\"
+;if "release" CopyExecutableTo "O" "E:\Engine\JT\Release\OS2\jt2.exe"
+;if "release" CopyLibraryTo "O" "E:\Engine\JT\Release\OS2\Plugins.OS2\"
 
-if "release" CopyExecutableTo "D" "Release\DOS\jt.exe"
-if "release" CopyLibraryTo "D" "Release\DOS\Plugins.DOS\"
+;if "release" CopyExecutableTo "D" "E:\Engine\JT\Release\DOS\jt.exe"
+;if "release" CopyLibraryTo "D" "E:\Engine\JT\Release\DOS\Plugins.DOS\"
 
-if "release" CopyModulesSourceTo "Release\Develop\@module\"
+if "release|snapshot" CopyModulesSourceTo "Release\Develop\@module\"
 
 ;
 ; build number storages
@@ -118,28 +125,29 @@ BuildStorage "jt.bld" "build.inc"
 
 Title "JustTosser"
 Version "1.1.@build"
+if "snapshot" Version "1.1.@build-@day@month@year"
 
 ;
 ; file_id.diz's
 ;
 
-if "release" file_id.diz "Release\W32\file_id.diz" "@title/W32 v@version, @day/@month/@year, binaries"
-if "release" file_id.diz "Release\OS2\file_id.diz" "@title/OS2 v@version, @day/@month/@year, binaries"
-if "release" file_id.diz "Release\DOS\file_id.diz" "@title/DOS v@version, @day/@month/@year, binaries"
-if "release" file_id.diz "Release\COMMON\file_id.diz" "@title v@version, @day/@month/@year, common files"
-if "release" file_id.diz "Release\DEVELOP\file_id.diz" "@title v@version, @day/@month/@year, developers pack"
-if "release" file_id.diz "Release\KERNEL\file_id.diz" "@title v@version, @day/@month/@year, kernel sources"
+if "release|snapshot" file_id.diz "Release\W32\file_id.diz" "@title/W32 v@version, @day/@month/@year, binaries"
+;if "release" file_id.diz "E:\Engine\JT\Release\OS2\file_id.diz" "@title/OS2 v@version, @day/@month/@year, binaries"
+;if "release" file_id.diz "E:\Engine\JT\Release\DOS\file_id.diz" "@title/DOS v@version, @day/@month/@year, binaries"
+if "release|snapshot" file_id.diz "Release\COMMON\file_id.diz" "@title v@version, @day/@month/@year, common files"
+if "release|snapshot" file_id.diz "Release\DEVELOP\file_id.diz" "@title v@version, @day/@month/@year, developers pack"
+if "release|snapshot" file_id.diz "Release\KERNEL\file_id.diz" "@title v@version, @day/@month/@year, kernel sources"
 
 ;
 ; station.txt (for posting)
 ;
 
-exec "if exist Release\station.txt del Release\station.txt > nul"
+exec "if exist E:\Engine\JT\Release\station.txt del E:\Engine\JT\Release\station.txt > nul"
 
 if "station" exec "echo Writing STATION.TXT..."
-if "station" exec "echo.>Release\station.txt"
-if "station" exec "echo New tosser: @title/W32 v@version (@day/@month/@year) ;-)>>Release\station.txt"
-if "station" exec "echo.>>Release\station.txt"
+if "station" exec "echo.>E:\Engine\JT\Release\station.txt"
+if "station" exec "echo New tosser: @title/W32 v@version (@day/@month/@year) ;-)>>E:\Engine\JT\Release\station.txt"
+if "station" exec "echo.>>E:\Engine\JT\Release\station.txt"
 
 ;
 ; release.txt (for posting)
@@ -164,28 +172,35 @@ if "release" exec "nullp copy areas.ctl                 RELEASE\COMMON"
 if "release" exec "nullp copy jt.ctl                    RELEASE\COMMON"
 if "release" exec "nullp copy links.ctl                 RELEASE\COMMON"
 if "release" exec "nullp copy plugins.ctl               RELEASE\COMMON"
+if "release" exec "nullp copy debug.txt                 RELEASE\COMMON"
+if "release" exec "nullp copy readonly.lst              RELEASE\COMMON"
+if "release" exec "nullp copy switches.lst              RELEASE\COMMON"
 if "release" exec "nullp copy history.txt               RELEASE\COMMON"
 if "release" exec "nullp copy readme.txt                RELEASE\COMMON"
-;if "release" exec "nullp copy \bp\bin\dpmi32vm.ovl      RELEASE\DOS"
-;if "release" exec "nullp copy \bp\bin\rtm.exe           RELEASE\DOS"
-;if "release" exec "nullp copy ..\dll\red16.dll          RELEASE\DOS"
-if "release" exec "nullp copy ..\dll\reos2.dll          RELEASE\OS2"
-if "release" exec "nullp copy ..\dll\rew32.dll          RELEASE\W32"
-if "release" exec "nullp copy E:\vp2\bin.w32\vpkbdw32.dll RELEASE\W32"
+if "release" exec "nullp copy readme.sk                 RELEASE\COMMON"
+;if "release" exec "nullp copy \bp\bin\dpmi32vm.ovl      DOS"
+;if "release" exec "nullp copy \bp\bin\rtm.exe           DOS"
+;if "release" exec "nullp copy ..\dll\red16.dll          DOS"
+;if "release" exec "nullp copy ..\dll\reos2.dll          OS2"
+if "release" exec "nullp copy dll\rew32.dll          RELEASE\W32"
+if "release" exec "nullp copy \vp21\jt\vpkbdw32.dll RELEASE\W32"
 if "release" exec "nullp help.bat"
-if "release" exec "nullp copy jtm.hlp                   RELEASE\DOS"
+;if "release" exec "nullp copy jtm.hlp                   E:\ENGINE\JT\RELEASE\DOS"
 if "release" exec "nullp copy jtm32.hlp                 RELEASE\W32"
-if "release" exec "nullp copy jtm32.hlp                 RELEASE\OS2"
+;if "release" exec "nullp copy jtm32.hlp                 E:\ENGINE\JT\RELEASE\OS2"
+if "release" exec "nullp copy scripts\*.cc              RELEASE\COMMON\SCRIPTS"
 if "release" exec "nullp copy *.cc                      RELEASE\COMMON"
+if "release" exec "nullp copy *.tbl                     RELEASE\COMMON"
+if "release" exec "nullp copy nullp\*                   RELEASE\KERNEL\nullp"
 if "release" exec "nullp copy todo.                     RELEASE\COMMON"
 if "release" exec "nullp copy doc\regexp.txt            RELEASE\COMMON\DOC"
-;if "release" exec "nullp copy doc\cc.txt                RELEASE\COMMON\DOC"
+;if "release" exec "nullp copy doc\cc.txt                E:\ENGINE\JT\RELEASE\COMMON\DOC"
 if "release" exec "nullp copy doc\env.txt               RELEASE\COMMON\DOC"
-;if "release" exec "nullp copy doc\10$.txt               RELEASE\COMMON\DOC"
+;if "release" exec "nullp copy doc\10$.txt               E:\ENGINE\JT\RELEASE\COMMON\DOC"
 if "release" exec "nullp copy jt.faq                    RELEASE\COMMON"
 if "release" exec "nullp copy template\areafix.hlp      RELEASE\COMMON\TEMPLATE"
-;if "release" exec "nullp copy ..\tv.dos\objects.pas     RELEASE\DEVELOP\BP"
-if "release" exec "nullp copy E:\vp2\source\rtl\objects.pas RELEASE\DEVELOP\VP"
+;if "release" exec "nullp copy ..\tv.dos\objects.pas     E:\ENGINE\JT\RELEASE\DEVELOP\BP"
+if "release" exec "nullp copy \vp21\source\rtl\objects.pas RELEASE\DEVELOP\VP"
 if "release" exec "nullp copy doc\rtlfixes.txt          RELEASE\DEVELOP"
 if "release" exec "nullp copy utils\rf.rar              RELEASE\COMMON\UTILS"
 if "release" exec "nullp copy utils\sq2jt.rar           RELEASE\COMMON\UTILS"
@@ -200,23 +215,23 @@ if "release" exec "nullp copy utils\files.bbs           RELEASE\COMMON\UTILS"
 ;
 
 if "release" exec "echo packing common files"
-if "release" exec "nullp rarw m -m5 -s -ep1 -r Release\jt@buildc Release\Common\"
+if "release" exec "nullp rar m -mdG -m5 -s -ep1 -r Release\jt@buildc Release\Common\"
 
 if "release" exec "echo packing developers files"
-if "release" exec "nullp rarw m -m5 -ep1 -r Release\jt@buildv Release\Develop\"
+if "release" exec "nullp rar m -mdG -m5 -s -ep1 -r Release\jt@buildv Release\Develop\"
 
-if "release" exec "echo packing DOS binaries"
-if "release" exec "nullp rarw m -m5 -s -ep1 -r Release\jt@buildd Release\DOS\"
+;if "release" exec "echo packing DOS binaries"
+;if "release" exec "nullp rar m -mdG -m5 -s -ep1 Release\jt@buildd Release\DOS\"
 
 if "release" exec "echo packing Win32 binaries"
-if "release" exec "nullp rarw m -m5 -s -ep1 -r Release\jt@buildw Release\W32\"
+if "release" exec "nullp rar m -mdG -m5 -s -ep1 -r Release\jt@buildw Release\W32\"
 
-if "release" exec "echo packing OS/2 binaries"
-if "release" exec "nullp rarw m -m5 -s -ep1 -r Release\jt@buildo Release\OS2\"
+;if "release" exec "echo packing OS/2 binaries"
+;if "release" exec "nullp rar m -mdG -m5 -s -ep1 Release\jt@buildo Release\OS2\"
 
-if "release" exec "echo nullp rarw a -m5 Release\jt@buildv build.inc >> build$$.bat"
-if "release" exec "echo nullp copy build.inc Release\Kernel >> build$$.bat"
-if "release" exec "echo call packkrnl @build >> build$$.bat"
+;if "release" exec "nullp rar a -mdG -s -ep1 -m5 Release\jt@buildv build.inc"
+if "release" exec "nullp copy build.inc Release\Kernel"
+if "release" exec "nullp rar m -mdG -s -ep1 -m5 -r Release\jt@buildk Release\Kernel\"
 
 if "release" exec "echo."
 
@@ -225,7 +240,7 @@ if "release" exec "echo."
 ;
 
 if "release|backup" exec "echo starting backup task"
-if "release|backup" exec "cmd /c start /min /low rarw a -m5 -s -std -r -ep1 -x@2pac_not.lst c:\$backup.jt\@month@day@build @2pac.lst"
+if "release|backup" exec "cmd /c start /min /low  rar a -s -mdG -m5 -s -std -ep1 -x@2pac_not.lst backup\@month@day@build @2pac.lst"
 
 if "release|backup" exec "echo."
 
@@ -240,9 +255,9 @@ Module "jt"             "JustTosser"
  Flags First
  Unit "plugins."
  Unit "todo."
- Unit "todostat."
+ ;Unit "todostat."
  Unit "jt.bld"
-; Unit "bpc.cfg"
+ Unit "bpc.cfg"
  Unit "global.inc"
  Unit "plugins.inc"
  Unit "build.pas"
@@ -253,7 +268,7 @@ Module "jt"             "JustTosser"
  Unit "compress.pas"
  Unit "config.pas"
  Unit "configex.pas"
- Unit "debug.pas"
+ ;Unit "debug.pas"
  Unit "dispatch.pas"
  Unit "formats.pas"
  Unit "hostapi.pas"
@@ -271,19 +286,19 @@ Module "jt"             "JustTosser"
  Unit "plugutil.pas"
  Unit "linker.pas"
  Unit "linkerex.pas"
- Unit "..\Tools\jtOS2.pas"
+ ;Unit "E:\Engine\Tools\jtOS2.pas"
  Unit "jtregexp.pas"
  Unit "listex.pas"
  Unit "lists.pas"
  Unit "jtmTask"
  Unit "mbpt.pas"
- Unit "..\Tools\Titles.pas"
+ Unit "Titles.pas"
  Unit "reports.pas"
  Unit "resfile.pas"
  Unit "restrict.pas"
  Unit "storage.pas"
  Unit "stpl.pas"
- Unit "test.pas"
+ ;Unit "test.pas"
  Unit "thunks.pas"
  Unit "ti.pas"
  Unit "bp.tp"
@@ -294,6 +309,7 @@ Module "jt"             "JustTosser"
  Unit "rc.txt"
  Unit "squish.txt"
  Unit "vp.vpo"
+ Unit "help.bat"
  Unit "apigen\apicccmn.pas"
  Unit "apigen\apicmn.pas"
  Unit "apigen\apigen.pas"
@@ -331,9 +347,9 @@ Module "API"            "API"
  Unit "mbapi"
  Unit "mbplug"
  ; additional stuff
- Unit "..\Tools\wizard"
- Unit "..\Tools\rstream"
- Unit "..\Tools\scrstate"
+ Unit "wizard"
+ Unit "rstream"
+ Unit "scrstate"
  Unit "resfile"
  Unit "columns"
  Unit "msgbox"
@@ -430,8 +446,8 @@ Module "ConsCtrl"       "ConsoleCtrlHandler"
  Unit "ConsCtrl"
  Platforms "W"
 
-Module "H"              "H"
- Unit "H"
+;Module "H"              "H"
+; Unit "H"
 
 Module "Check"          "Check"
  Unit "Check"
@@ -509,7 +525,23 @@ Module "Poster"         "Poster"
 
 Module "cc"             "CarbonCopier"
  Unit "cc"
- Unit "ccDepend"
+ Unit "ccEx\CCACTION"
+ Unit "ccEx\CCATOM"
+ Unit "ccEx\CCCMN"
+ Unit "ccEx\CCCODE"
+ Unit "ccEx\CCEXPR"
+ Unit "ccEx\CCEXTEND"
+ Unit "ccEx\CCHOOK"
+ Unit "ccEx\CCHOST"
+ Unit "ccEx\CCIDENT"
+ Unit "ccEx\CCOPER"
+ Unit "ccEx\CCPROC"
+ Unit "ccEx\CCPROTO"
+ Unit "ccEx\CCROOT"
+ Unit "CCSUPP"
+ Unit "ccEx\CCTOKEN"
+ Unit "ccEx\CCUTIL"
+ Unit "ccEx\ccDepend"
  Unit "ccJTAPI"
  Unit "ccJTAPI0"
  Unit "ccJTAPI1"
@@ -518,9 +550,8 @@ Module "cc"             "CarbonCopier"
  Unit "ccJTAPI4"
  Unit "ccJTAPI5"
  Unit "ccJTSupp"
- Unit "ccSupp"
- Unit "cc.inc"
- Unit "..\ccex\ccAPI"
+ Unit "ccEx\cc.inc"
+ Unit "ccEx\ccAPI"
 
 Module "ro"             "Readonly"
  Unit "Readonly"
@@ -586,5 +617,17 @@ Module "CityCat"        "CityCat"
 
 Module "LoveWork"       "LoveWork"
  Unit "LoveWork"
- Unit "LoveCmn"
+ Unit "loveCmn"
  
+Module "Router"         "Router"
+ Unit "Router"
+ Unit "RouteApi"
+
+Module "Recoder"        "Recoder"
+ Unit "Recoder"
+
+Module "Relinker"       "Relinker"
+ Unit "Relinker"
+
+;Module "Sorter"       "Sorter"
+; Unit "Sorter"

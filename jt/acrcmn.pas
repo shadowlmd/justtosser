@@ -58,6 +58,8 @@ const
  acrAutoCreateMasks             = 'ACR.AutoCreateMasks';
  acrAutoCreateSubscribes        = 'ACR.AutoCreateSubscribes';
 
+ AutoCreateRestriction          : Pointer               = nil;
+
  acrLetter                      = 'A';
 
  Debugger                       : TDebugger = (Enabled: False; Prefix: 'dbgACR');

@@ -23,8 +23,9 @@ type
   Address: PAddresses;
   Sysop: PStrings;
   Log: PString;
-  CompressCfg: PString;
-  ArchiversPath: PString;
+  CompressCfg,
+  ArchiversPath,
+  ScriptsPath: PString;
   ImportList, ExportList: PString;
   Origins: PStrings;
   Tearlines: PStrings;
@@ -149,6 +150,7 @@ destructor TConfiguration.Done;
   DisposeStr(ImportList);
   DisposeStr(CompressCfg);
   DisposeStr(ArchiversPath);
+  DisposeStr(ScriptsPath);
   DisposeStr(Log);
   Dispose(Sysop, Done);
   Dispose(Address, Done);

@@ -54,6 +54,8 @@ function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; c
   jt.linker.RegisterLinkSectionCallback(AutoCreatorPlugin);
 
   CreateLongFNamesMap:=New(PMap, Init($10, $10));
+
+  AutoCreateRestriction:=jt.rests.Add('AutoCreateProhibit', rsMinus);
  end;
 
 { PluginStartup }

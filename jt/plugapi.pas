@@ -5,10 +5,10 @@ unit PlugAPI;
 
  (q) by colombo // [sk], 2001.
 
- // created at 20 Apr 21:50:36
+ // created at 28 May 07:37:33
  // total sections: 33
- // total entries: 442
- // max entries per section: 54 (JTAPI)
+ // total entries: 444
+ // max entries per section: 55 (JTAPI)
  // fertilizers per section: 64
 }
 
@@ -56,6 +56,7 @@ type
             String): Boolean;
   SeekFormat: function(const id: Longint; var Index: Longint): Boolean;
   mbi: function(const id: Longint): Pointer;
+  GetScriptsPath: function: String;
    );
    2: (Fertilizers: array[1..64] of Pointer);
  end;
@@ -705,6 +706,7 @@ type
   DestroyAreaFormat: procedure(const Format: PAreaFormat);
   NewAddress: function(const AAddress: TAddress): PAddress;
   DestroyAddress: procedure(const Address: PAddress);
+  StrToAddress: function(Source: String; var Address: TAddress): Boolean;
   ParseAddressMask: function(Source: String; var Address: TAddress): Boolean;
   UnparseAddressMask: function(const Address: TAddress): String;
   CompileAddressMask: procedure(const AMask: String; var Mask: TAddress; const Linker:
@@ -757,7 +759,7 @@ type
   ReplaceMacros: procedure(var S: String);
   PrintStrStdErr: procedure(const S: String);
 
-  Fertilizers: array[55..64] of Pointer;
+  Fertilizers: array[56..64] of Pointer;
 
   core: TJTAPIcore;
   linker: TJTAPIlinker;

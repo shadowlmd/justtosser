@@ -95,6 +95,8 @@ constructor TRoot.Init;
     AddIdentifier(imNumberOperatorProto, New(POperatorProtoCreator, Init('NOR', norCreator)));
     AddIdentifier(imNumberOperatorProto, New(POperatorProtoCreator, Init('NXOR', nxorCreator)));
 
+    AddIdentifier(imNumberOperatorProto, New(POperatorProtoCreator, Init('MOD', ModCreator)));
+
     AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('STON', stonCreator)));
     AddIdentifier(imStringExpressionProto, New(PProtoCreator, Init('NTOS', ntosCreator)));
     AddIdentifier(imStringExpressionProto, New(PProtoCreator, Init('BTOS', btosCreator)));

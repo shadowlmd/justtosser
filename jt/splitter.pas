@@ -188,8 +188,6 @@ procedure TSections.TossSection(const Section: PSection; const ChangeMSGID: Bool
  begin
   smsg:=jt.msg.Clone(msg, mcfCloneHeader);
 
-  jt.msg.SetAttributes(smsg, jt.msg.GetAttributes(smsg) or maSent);
-
   if jt.st.Get(jt.msg.st(smsg), 'Seenby') = nil then
    jt.msg.ti.PickupTechInfo(smsg);
 

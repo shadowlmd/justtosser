@@ -1321,7 +1321,7 @@ procedure Perform;
 
    Inc(Build);
 
-   ReplaceEx(Version, '@build', Long2Str(Build));
+   ReplaceMacros(Version);
 
    if BuildInc <> '' then
     begin
@@ -1335,7 +1335,7 @@ procedure Perform;
        with DT do GetDate(Year, Month, Day, Junk);
 
        WriteLn(F, 'const');
-       WriteLn(F, ' Build             = ''', Build, ''';');
+       with DT do WriteLn(F, ' Build             = ''', Build, '-', lz(Day) + lz(Month) + Copy(Long2Str(Year), 3, 2) + ''';');
        WriteLn(F, ' BuildNumber       = ', Build, ';');
        WriteLn(F, ' BuildDate         = ''', lz(DT.Day), '/', lz(DT.Month), '/', Long2Str(DT.Year), ''';');
 

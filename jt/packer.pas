@@ -114,8 +114,10 @@ procedure PluginHandleCommand(const Command, Param: Longint); export;
       if BeforePack <> AfterPack then
        jt.LogWrite('P', jt.area.GetName(Area^.Area)^ + ': ' + jt.Percent(BeforePack - AfterPack, BeforePack) +
         ' packed (' + Size2KB(BeforePack) + ' -> ' + Size2KB(AfterPack) + ')');
-      inc(TotalAfterPack, AfterPack);
-      inc(TotalBeforePack, BeforePack);
+
+      Inc(TotalAfterPack, AfterPack);
+      Inc(TotalBeforePack, BeforePack);
+
       PerformPack:=jt.Cancelled;
      end
     else

@@ -21,6 +21,7 @@ uses
      ccRoot,
      ccSupp,
      ccToken,
+     ccCommon,
 
      jtMHLcmn,
 
@@ -31,6 +32,103 @@ uses
 procedure AddJTAPIProtos(const Target: PActions);
 
 implementation
+
+{ AddressMatchRegExp(const RegExp: Pointer; const Address: PAddress):
+   Boolean; }
+
+type
+ PAddressMatchRegExp = ^TAddressMatchRegExp;
+ TAddressMatchRegExp = object(TBooleanExpression)
+  _RegExp: PNumberExpression;
+  _Address: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TAddressMatchRegExp.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('AddressMatchRegExp', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _RegExp:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Address:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TAddressMatchRegExp.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __RegExp: Pointer;
+  __Address: PAddress;
+ begin
+  _RegExp^.Get(ExecuteData, __RegExp);
+  _Address^.Get(ExecuteData, __Address);
+
+  Boolean(Value):=jt.AddressMatchRegExp(__RegExp, 
+    __Address);
+ end;
+
+destructor TAddressMatchRegExp.Done;
+ begin
+  Dispose(_RegExp, Done);
+  Dispose(_Address, Done);
+
+  inherited Done;
+ end;
+
+{ AreaMatchRegExp(const RegExp: Pointer; const Area: PString): Boolean; }
+
+type
+ PAreaMatchRegExp = ^TAreaMatchRegExp;
+ TAreaMatchRegExp = object(TBooleanExpression)
+  _RegExp: PNumberExpression;
+  _Area: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TAreaMatchRegExp.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('AreaMatchRegExp', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _RegExp:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Area:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TAreaMatchRegExp.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __RegExp: Pointer;
+  __Area: PString;
+ begin
+  _RegExp^.Get(ExecuteData, __RegExp);
+  _Area^.Get(ExecuteData, __Area);
+
+  Boolean(Value):=jt.AreaMatchRegExp(__RegExp, 
+    __Area);
+ end;
+
+destructor TAreaMatchRegExp.Done;
+ begin
+  Dispose(_RegExp, Done);
+  Dispose(_Area, Done);
+
+  inherited Done;
+ end;
 
 { Percent(const Current, Maximum: Longint): String; }
 
@@ -4174,107 +4272,14 @@ destructor TEmptyDirectory.Done;
   inherited Done;
  end;
 
-{ EmptyDirectoryEx(const Path: String; const OnlyFiles: Boolean):
-   Boolean; }
-
-type
- PEmptyDirectoryEx = ^TEmptyDirectoryEx;
- TEmptyDirectoryEx = object(TBooleanExpression)
-  _Path: PStringExpression;
-  _OnlyFiles: PBooleanExpression;
-
-  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
-  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
-  destructor Done; virtual;
- end;
-
-constructor TEmptyDirectoryEx.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+function CreatorADDRESSMATCHREGEXP(const Tokenizer, Actions: Pointer): Pointer;
  begin
-  inherited Init('EmptyDirectoryEx', Actions);
-
-  Tokenizer^.Next([tmOpenBracket]);
-
-  _Path:=Actions^.ParseStringExpression(Tokenizer, True);
-
-  Tokenizer^.Next([tmComma]);
-
-  _OnlyFiles:=Actions^.ParseBooleanExpression(Tokenizer, True);
-
-  Tokenizer^.Next([tmCloseBracket]);
+  CreatorADDRESSMATCHREGEXP:=New(PAddressMatchRegExp, Init(Tokenizer, Actions));
  end;
 
-procedure TEmptyDirectoryEx.Get(const ExecuteData: PExecuteData; var Value);
- var
-  __Path: String;
-  __OnlyFiles: Boolean;
+function CreatorAREAMATCHREGEXP(const Tokenizer, Actions: Pointer): Pointer;
  begin
-  _Path^.Get(ExecuteData, __Path);
-  _OnlyFiles^.Get(ExecuteData, __OnlyFiles);
-
-  Boolean(Value):=Wizard.EmptyDirectoryEx(__Path, 
-    __OnlyFiles);
- end;
-
-destructor TEmptyDirectoryEx.Done;
- begin
-  Dispose(_Path, Done);
-  Dispose(_OnlyFiles, Done);
-
-  inherited Done;
- end;
-
-{ DistortFileName(var FName: String; const DistortExtension: Boolean):
-   Boolean; }
-
-type
- PDistortFileName = ^TDistortFileName;
- TDistortFileName = object(TBooleanExpression)
-  _FName: PStringExpression;
-  _DistortExtension: PBooleanExpression;
-
-  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
-  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
-  destructor Done; virtual;
- end;
-
-constructor TDistortFileName.Init(const Tokenizer: PTokenizer; const Actions: PActions);
- begin
-  inherited Init('DistortFileName', Actions);
-
-  Tokenizer^.Next([tmOpenBracket]);
-
-  _FName:=Actions^.ParseStringExpression(Tokenizer, True);
-
-  if not _FName^.Assignable then
-   Tokenizer^.AssignableExpressionExpected(etString);
-
-  Tokenizer^.Next([tmComma]);
-
-  _DistortExtension:=Actions^.ParseBooleanExpression(Tokenizer, True);
-
-  Tokenizer^.Next([tmCloseBracket]);
- end;
-
-procedure TDistortFileName.Get(const ExecuteData: PExecuteData; var Value);
- var
-  __FName: String;
-  __DistortExtension: Boolean;
- begin
-  _FName^.Get(ExecuteData, __FName);
-  _DistortExtension^.Get(ExecuteData, __DistortExtension);
-
-  Boolean(Value):=Wizard.DistortFileName(__FName, 
-    __DistortExtension);
-
-  _FName^.Assign(ExecuteData, __FName);
- end;
-
-destructor TDistortFileName.Done;
- begin
-  Dispose(_FName, Done);
-  Dispose(_DistortExtension, Done);
-
-  inherited Done;
+  CreatorAREAMATCHREGEXP:=New(PAreaMatchRegExp, Init(Tokenizer, Actions));
  end;
 
 function CreatorPERCENT(const Tokenizer, Actions: Pointer): Pointer;
@@ -4772,20 +4777,14 @@ function CreatorEMPTYDIRECTORY(const Tokenizer, Actions: Pointer): Pointer;
   CreatorEMPTYDIRECTORY:=New(PEmptyDirectory, Init(Tokenizer, Actions));
  end;
 
-function CreatorEMPTYDIRECTORYEX(const Tokenizer, Actions: Pointer): Pointer;
- begin
-  CreatorEMPTYDIRECTORYEX:=New(PEmptyDirectoryEx, Init(Tokenizer, Actions));
- end;
-
-function CreatorDISTORTFILENAME(const Tokenizer, Actions: Pointer): Pointer;
- begin
-  CreatorDISTORTFILENAME:=New(PDistortFileName, Init(Tokenizer, Actions));
- end;
-
 { AddJTAPIProtos }
 
 procedure AddJTAPIProtos(const Target: PActions);
  begin
+  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('ADDRESSMATCHREGEXP',
+    CreatorADDRESSMATCHREGEXP)));
+  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('AREAMATCHREGEXP',
+    CreatorAREAMATCHREGEXP)));
   Target^.Identifiers^.AddIdentifier(imStringExpressionProto, New(PProtoCreator, Init('PERCENT', CreatorPERCENT)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('CREATEUNIQUEFILENAME',
     CreatorCREATEUNIQUEFILENAME)));
@@ -4897,10 +4896,6 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('RENAMEFILEEX', CreatorRENAMEFILEEX)));
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('EMPTYDIRECTORY',
     CreatorEMPTYDIRECTORY)));
-  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('EMPTYDIRECTORYEX',
-    CreatorEMPTYDIRECTORYEX)));
-  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('DISTORTFILENAME',
-    CreatorDISTORTFILENAME)));
  end;
 
 end.

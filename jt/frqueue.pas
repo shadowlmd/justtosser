@@ -175,7 +175,7 @@ function TForwardRequestQueueItem.Compare(Key1, Key2: Pointer): xInteger;
   K2: Longint absolute Key2;
  begin
   Compare:=CompareLongint(K1, K2);
- 
+
 {
   if K1 < K2 then Compare:=-1 else
   if K1 > K2 then Compare:=1 else
@@ -281,17 +281,19 @@ procedure TForwardRequestQueue.AddRequest(const By: Pointer; const Query: PForwa
 
 procedure TForwardRequestQueue.KillRequest(const QueueItem: PForwardRequestQueueItem; const Details: String;
   const Exclude: Pointer);
- procedure Unsubscribe(const Link: Pointer); far;
+ //from todo
+ {procedure Unsubscribe(const Link: Pointer); far;
   var
    rc: String;
   begin
    if rlopIsLinkValid(Link, rc) and (Link <> Exclude) then
     rlopSendAreaUnsubscribe(Link, QueueItem^.Name^);
-  end;
+  end;}
  begin
   NotifyRequest(frKilled, QueueItem, Details);
 
-  QueueItem^.ForEach(@Unsubscribe);
+  //from todo
+  //QueueItem^.ForEach(@Unsubscribe);
 
   jt.area.killed.Create(QueueItem^.Name^);
 

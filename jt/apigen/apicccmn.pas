@@ -12,6 +12,8 @@ uses
 
      APICmn,
 
+     ccCommon,
+
      Wizard;
 
 const
@@ -50,6 +52,7 @@ const
                     etString,
                     etNumber,
                     etBoolean,
+                    etNumber,
                     etNumber,
                     etNumber,
                     etNumber,
@@ -108,7 +111,10 @@ const
                     etNumber,
                     etNumber,
                     etNumber,
+                    etNumber,
+                    etNumber,
                     etString,
+                    etNumber,
                     etNumber);
 
  ExpressionTypeName: array[TExpressionType] of String[7] = (
@@ -134,7 +140,8 @@ const
   (Name: 'TAreaFormat'; VarName: 'PAreaFormat'; CallPrefix: ''; CallSuffix: '^'; Reassign: False),
   (Name: 'PAreaFormat'; VarName: 'PAreaFormat'; CallPrefix: ''; CallSuffix: ''; Reassign: True),
   (Name: 'PPointer'; VarName: 'PPointer'; CallPrefix: ''; CallSuffix: ''; Reassign: True),
-  (Name: 'TDateTime'; VarName: 'PDateTime'; CallPrefix: ''; CallSuffix: '^'; Reassign: FAlse),
+  (Name: 'TDateTime'; VarName: 'PDateTime'; CallPrefix: ''; CallSuffix: '^'; Reassign: False),
+  (Name: 'PDateTime'; VarName: 'PDateTime'; CallPrefix: ''; CallSuffix: ''; Reassign: True),
   (Name: 'TPackAreaCallback'; VarName: '/'; CallPrefix: '_'; CallSuffix: ''; Reassign: True),
   (Name: 'TRestrictionValueParser'; VarName: '/'; CallPrefix: '_'; CallSuffix: ''; Reassign: True),
   (Name: 'TRestrictionCallback'; VarName: '/'; CallPrefix: '_'; CallSuffix: ''; Reassign: True),
@@ -160,10 +167,12 @@ const
   (Name: 'TTossMessage'; VarName: '/'; CallPrefix: '_'; CallSuffix: ''; Reassign: True),
   (Name: 'TTossMessageToLinks'; VarName: '/'; CallPrefix: '_'; CallSuffix: ''; Reassign: True),
   (Name: 'TTossToBadmail'; VarName: '/'; CallPrefix: '_'; CallSuffix: ''; Reassign: True),
+  (Name: 'PText'; VarName: 'PText'; CallPrefix: ''; CallSuffix: ''; Reassign: True),
   (Name: 'TCommandWhen'; VarName: 'record case Byte of 1: (When: TCommandWhen); 2: (Junk: Longint) end'; CallPrefix: '';
     CallSuffix: '.When'; Reassign: True),
   (Name: 'TCharSet'; VarName: 'String'; CallPrefix: 'String2CharSet('; CallSuffix: ')^'; Reassign: True),
-  (Name: '?'; VarName: 'Pointer'; CallPrefix: ''; CallSuffix: '^'; Reassign: False));
+  (Name: '?'; VarName: 'Pointer'; CallPrefix: ''; CallSuffix: '^'; Reassign: False),
+  (Name: 'PSearchRec'; VarName: 'PSearchRec'; CallPrefix: ''; CallSuffix: ''; Reassign: True));
 
  ParamModeName: array[TEntryParamMode] of String[26] = (
                     'Byte',
@@ -184,6 +193,7 @@ const
                     'PAreaFormat',
                     'PPointer',
                     'TDateTime',
+                    'PDateTime',
                     'TPackAreaCallback',
                     'TRestrictionValueParser',
                     'TRestrictionCallback',
@@ -209,9 +219,11 @@ const
                     'TTossMessage',
                     'TTossMessageToLinks',
                     'TTossToBadmail',
+                    'PText',
                     'TCommandWhen',
                     'TCharSet',
-                    '?');
+                    '?',
+                    'PSearchRec');
 
  ParamModeSize: array[TEntryParamMode] of Longint = (
                     SizeOf(Byte),
@@ -232,6 +244,7 @@ const
                     SizeOf(PAreaFormat),
                     SizeOf(PPointer),
                     SizeOf(TDateTime),
+                    SizeOf(PDateTime),
                     SizeOf(TPackAreaCallback),
                     SizeOf(TRestrictionValueParser),
                     SizeOf(TRestrictionCallback),
@@ -257,9 +270,11 @@ const
                     SizeOf(TTossMessage),
                     SizeOf(TTossMessageToLinks),
                     SizeOf(TTossToBadmail),
+                    SizeOf(PText),
                     SizeOf(TCommandWhen),
                     SizeOf(TCharSet),
-                    SizeOf(Pointer));
+                    SizeOf(Pointer),
+                    SizeOf(PSearchRec));
 
  NeedAbsoluteVariables: set of TEntryParamMode = [
                     epmTPackAreaCallback,
@@ -387,6 +402,7 @@ procedure ccWriteUnitHeader;
   WriteLn(F, '     ccRoot,');
   WriteLn(F, '     ccSupp,');
   WriteLn(F, '     ccToken,');
+  WriteLn(F, '     ccCommon,');
   WriteLn(F);
   WriteLn(F, '     jtMHLcmn,');
   WriteLn(F);

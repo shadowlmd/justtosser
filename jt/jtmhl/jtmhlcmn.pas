@@ -100,6 +100,8 @@ procedure PatchAddress(const Flags: Longint; const Valid: TAddress; var Partial:
 procedure ClearDateTime(var DateTime: TDateTime); {*}
 function IsRealDateTime(var DateTime: TDateTime): Boolean; {*}
 function IsValidDateTime(var DateTime: TDateTime): Boolean; {*}
+procedure GetDateTime(const DateTime: TDateTime; var Hour, Min, Sec, Sec100, Day, Month, Year: Word); {*}
+procedure SetDateTime(var DateTime: TDateTime; const Hour, Min, Sec, Sec100, Day, Month, Year: Word); {*}
 procedure GetCurrentDateTime(var DateTime: TDateTime); {*}
 procedure DateTimeToDosDateTime(var DateTime: TDateTime; var DosDateTime: Longint); {*}
 procedure DosDateTimeToDateTime(var DosDateTime: Longint; var DateTime: TDateTime); {*}
@@ -184,6 +186,8 @@ function AddressToStrEx(const Address: TAddress): String;
 function StrToAddress(Source: String; var Address: TAddress): Boolean;
  begin
   StrToAddress:=False;
+
+  ClearAddress(Address);
 
   if Source = '' then
    Exit;
@@ -287,6 +291,28 @@ function IsValidDateTime(var DateTime: TDateTime): Boolean;
                                (Hour >= 0) and (Hour <= 23) and
                                (Min >= 0) and (Min <= 59) and
                                (Sec >= 0) and (Sec <= 59);
+ end;
+
+procedure GetDateTime(const DateTime: TDateTime; var Hour, Min, Sec, Sec100, Day, Month, Year: Word);
+ begin
+  Hour:=DateTime.Hour;
+  Min:=DateTime.Min;
+  Sec:=DateTime.Sec;
+  Sec100:=DateTime.Sec100;
+  Day:=DateTime.Day;
+  Month:=DateTime.Month;
+  Year:=DateTime.Year;
+ end;
+
+procedure SetDateTime(var DateTime: TDateTime; const Hour, Min, Sec, Sec100, Day, Month, Year: Word);
+ begin
+  DateTime.Hour:=Hour;
+  DateTime.Min:=Min;
+  DateTime.Sec:=Sec;
+  DateTime.Sec100:=Sec100;
+  DateTime.Day:=Day;
+  DateTime.Month:=Month;
+  DateTime.Year:=Year;
  end;
 
 procedure GetCurrentDateTime(var DateTime: TDateTime);

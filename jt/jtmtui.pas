@@ -181,7 +181,7 @@ constructor TtuiApplication.Init;
   CodePage:=SysGetCodePage;
   SysTVInitCursor;
   InitKeyboard;
-//  DetectMouse;
+  DetectMouse;
   DetectVideo;
   {$ENDIF}
 

@@ -408,31 +408,93 @@
    сообщения в базу у этого сообщения пропадала информация о линковке
  * rescanner: был сломан ключ maxmsgs у рескана
  * tosser: окончательно исправлен баг с неправильным порядком сообщений
- * sorter: новый плагин sorter
- * cc: новый ключ plugins.ctl ScriptDir, указывает  в  какой  папке
-   следует искать скрипты
+ * linkor: отдаём таймслайсы (проблемы с зависанием под Win 9x)
+ * ae: помимо Mask, включено Exclude - маска исключения
+
+ - v1.1.1258 released
+
+ * ae: Flags Locase - имена эх в нижнем регистре (@name тоже)
+ * cc: NewDateTime/DestroyDateTime, GetDateTime/SetDateTime
+ * ftsbndl: переходим в каталог с *.pkt перед упаковкой на линка
+ * fwdreq: даже если эха скрейтилась от  другого,  ведём  себя  как
+   обычно(подписка линков, удаление записи)
+ * fwdreq: не отписываемся у даунлинков
+ * fwdreq: afxDefaultDesc в списке %avail
+ * kernel: функция jt.StrToAddress  -  перевод  строки  в  адрес  с
+    автодополнением. если на момент вызова
+ * kernel: несколько доработан парсинг адресных маск
+ * tosser: если netmail письмо от нас - не ставим флаг transit
+   (Aleksandr Kornienko, 2:452/69.25)
+ * outbounds: паковка нетмыла в бандлы
+ * cc: NewText/DestroyText, ReadText/WriteText, EofText
+ * sorter: плагин сортирует непрочитанные сообщения в базах по дате
+   (Alex Krivospitsky, 2:5023/37.13)
+ * cc: новый ключ plugins.ctl ScriptDir, указывает в какой папке следует искать
+   скрипты
    !!!! autoexec.cc все равно ищется в текущем каталоге
- * tosser: добавление netmail в import.lst при тоссинге нетмайла
- * scaner: во  время  сканинга  netmail  эхи,  при  встрече  unsent
-   письма вызывается router
- * areafix: в скриптах появился новый хук afSubsrcibe
-   параметры Link и Area
- * areafix: при постинге списка эх сделана подсветка  имени  группы
-   при помощи символа квотинга
- * twit.cc: затвитованные письма  не  удаляются,  а  переносятся  в
-   отдельную эху
- * areafix.cc: при подписке, линку отсылаются нетмейлом правила эхи
+   (Alex Krivospitsky, 2:5023/37.13)
+ * tosser: добавление netmail в import.lst при тоссинге нетмайла (Alex
+   Krivospitsky, 2:5023/37.13)
+ * router: добавлено routeAPI (Alex Krivospitsky, 2:5023/37.13)
+ * scaner: во  время  сканинга  netmail  эхи,  при  встрече  unsent письма
+   вызывается router (Alex Krivospitsky, 2:5023/37.13)
+ * areafix:   в   скриптах   появился   новый   хук   afSubsrcibe,
+   запускающийся при подписке линка на эху (Alex Krivospitsky, 2:5023/37.13)
+ * twit.cc: затвитованные письма  не  удаляются,  а  переносятся  в отдельную
+   эху (Alex Krivospitsky, 2:5023/37.13)
+ * areafix.cc: при подписке, линку отсылаются нетмейлом правила эхи (Alex
+   Krivospitsky, 2:5023/37.13)
+ * common: rules.cc (карбон правил в определённую эху) и сс_faq.cc (карбон
+   факов) (Alex Krivospitsky, 2:5023/37.13)
+ * h: h -> recoder (смотри recoder.cc и *.tbl)
+ * outbounds: паковка нетмейла в бандлы
+ * relinker: плагин для восстановления подписки на аплинке
+
+ - v1.1.1258-160403 released
+
+ * recoder: изменения в типах входных переменных. читайте recoder.cc
+ * cc: операция mod (остаток от деления)
+ * cc: функции  FindFirst/FindNext/FindClose. читайте faq.cc для подробностей
+ * cc: оператор eachFile
+ * router: в предыдущем снапшоте  было  сломано  добавление  кладжа
+   Via. fixed
  * packer: summary после упаковки баз (и %)
- * common: track.cc трекер нетмейла
- * common.cc:  добавлена  функция  CopyToNetmail  (с)  2:452/69.25
-    Александр Корниенко
+ * kernel: путь для поиска  jt.ctl,  areas.ctl  и  links.ctl  можно
+   указать в переменной окружения JTCFG
+ * common: track.cc:
+   - если мессага не нам то (netmail)
+     убиpаем: imm, crash, dir, hold, hub, zon, request, update, sent, received,
+     orphan, local, res1, lok, xma, fpu, it1, it2, it3, k/s, kfs, tfs
+     ставим:  killsent, transit
+   - если мессага нам то (netmail)
+     убиpаем: transit, killsent, orphan, local, sent, res1, k/s, lok, kfs, tfs, it1,
+     it2, it3, fpu.
+     ставим:  received
+ * common.cc: добавлена функция CopyToNetmail (с) 2:452/69.25 Александр
+   Корниенко
+ * areafix: при постинге списка эх сделана подсветка  имени  группы при помощи
+   символа квотнинга
+ * common: cc_faq.cc -> faq.cc, faq.cc -> cc_faq.cc
+ * tosser: не убиваем название  области,  если  тоссим  нетмейл  из
+   LocalInbound или BaseInbound
+ * splitter: ставили на письма аттрибут Snt
+ * acr: rest AutocreateProhibit
  * scanner: убиваем эху из exportlist  даже  если  оттуда  не  было
    экспортировано ни одного письма
  * buns.cc: Passthrough: xx msg, xx kb
+ * sorter: новый ключ plugins.ctl (временно исключен из публичной версии)
+        MaxMsg 200
+        ;максимальное количество сообщений для сортировки
+        ;0-сортировать все сообщения после lastread
+        ;значение по умолчанию 0
  * kernel: новый ключ в jt.ctl
     ArchiversPath "c:\ProrgramFiles\Arc"
     ; каталог, где лежат аpхиватоpы.
     ; если в файле настроек архиваторов в какой-нить строчке запуска будет
     ; указанно только имя файла без пути, то он будет искаться в папке ArchiversPath
- * kernel: путь для поиска  jt.ctl,  areas.ctl  и  links.ctl  можно
-   указать в переменной окружения JTCFG
+ * kernel: убраны фразы
+
+ - v1.1.1258-110503 released
+
+ * config: новая переменная ScriptDir в jt.ctl
+ * cc: используем переменную ScriptDir из jt.ctl

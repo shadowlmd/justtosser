@@ -90,6 +90,9 @@ function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; c
   restMaxRequestsBy:=jt.rests.AddValueParser('frMaxRequestsBy', rsValue or rsStorage, fwdreqMaxRequestsBy);
   restMaxRequestsTo:=jt.rests.AddValueParser('frMaxRequestsTo', rsValue or rsStorage, fwdreqMaxRequestsFrom);
 
+  //from todo
+  restDefaultDesc:=jt.rests.Add('afxDefaultdesc', rsValue or rsMinus);
+
   RegisterAreafixCallback(Plugin, aaSubscribeAfter);
   RegisterAreafixCallback(Plugin, aaUnsubscribeAfter);
 

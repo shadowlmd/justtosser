@@ -57,6 +57,7 @@ procedure coreScreenHook(const Plugin: Pointer; const Add: Boolean); export;
 function coreAtFormat(const Index: Longint; var id: Longint; var FullName, ShortName: String): Boolean; export;
 function coreSeekFormat(const id: Longint; var Index: Longint): Boolean; export;
 function corembi(const id: Longint): Pointer; export;
+function coreGetScriptsPath: String; export;
 
 { JTAPI.linker.v }
 
@@ -627,6 +628,7 @@ function NewAreaFormat: PAreaFormat; export;
 procedure DestroyAreaFormat(const Format: PAreaFormat); export;
 function NewAddress(const AAddress: TAddress): PAddress; export;
 procedure DestroyAddress(const Address: PAddress); export;
+function StrToAddress(Source: String; var Address: TAddress): Boolean; export;
 function ParseAddressMask(Source: String; var Address: TAddress): Boolean; export;
 function UnparseAddressMask(const Address: TAddress): String; export;
 procedure CompileAddressMask(const AMask: String; var Mask: TAddress; const Linker: Pointer); export;
@@ -899,6 +901,11 @@ function coreSeekFormat(const id: Longint; var Index: Longint): Boolean;
 function corembi(const id: Longint): Pointer;
  begin
   corembi:=mbis^.At(id);
+ end;
+
+function coreGetScriptsPath: String;
+ begin
+  coreGetScriptsPath:=GetPString(Configuration.ScriptsPath);
  end;
 
 { JTAPI.linker.v }
@@ -3514,6 +3521,63 @@ procedure DestroyAddress(const Address: PAddress);
   Dispose(Address);
  end;
 
+function StrToAddress(Source: String; var Address: TAddress): Boolean;
+ var
+  MainAddress: TAddress;
+ begin
+  StrToAddress:=False;
+
+  ClearAddress(Address);
+
+  Configuration.GetMainAddress(MainAddress);
+
+  if Source = '' then
+   Exit;
+
+  if Source[1] in ['/', ':'] then
+   Delete(Source, 1, 1);
+
+  if Pos('@', Source) <> 0 then
+   Source:=Copy(Source, 1, Pos('@', Source) - 1);
+
+  if Source = '' then
+   Exit;
+
+  if Pos(':', Source) = 0 then
+   if Pos('/', Source) = 0 then
+    if Pos('.', Source) = 1 then
+     begin
+      Delete(Source, 1, 1);
+
+      StrToAddress:=Str2Integer(Source, Address.Point);
+      PatchAddress(paZone or paNet or paNode, MainAddress, Address);
+     end
+    else
+     begin
+      StrToAddress:=Str2Integer(ExtractWord(1, Source, ['.']), Address.Node) and
+                    Str2Integer(ExtractWord(2, Source, ['.']), Address.Point);
+      PatchAddress(paZone or paNet, MainAddress, Address);
+     end
+   else
+    begin
+     StrToAddress:=Str2Integer(ExtractWord(1, Source, ['/']), Address.Net) and
+                   Str2Integer(ExtractWord(2, Source, ['/', '.']), Address.Node) and
+                   Str2Integer(ExtractWord(3, Source, ['/', '.']), Address.Point);
+     PatchAddress(paZone, MainAddress, Address);
+    end
+   else
+  if Pos('/', Source) <> 0 then
+   begin
+    StrToAddress:=Str2Integer(ExtractWord(1, Source, AddressCharSet), Address.Zone) and
+                  Str2Integer(ExtractWord(2, Source, AddressCharSet), Address.Net) and
+                  Str2Integer(ExtractWord(3, Source, AddressCharSet), Address.Node) and
+                  Str2Integer(ExtractWord(4, Source, AddressCharSet), Address.Point);
+   end
+  else
+   StrToAddress:=Str2Integer(ExtractWord(1, Source, AddressCharSet), Address.Zone) and
+                 Str2Integer(ExtractWord(2, Source, AddressCharSet), Address.Net);
+ end;
+
 function ParseAddressMask(Source: String; var Address: TAddress): Boolean;
  var
   Ok: Boolean;
@@ -3524,9 +3588,10 @@ function ParseAddressMask(Source: String; var Address: TAddress): Boolean;
    if S = '*' then
     Value:=-1
    else
-    if S = '' then
+{    if S = '' then
      Value:=0
-    else
+    else}
+    if S <> '' then
      begin
       Val(S, Value, rc);
 
@@ -3564,6 +3629,8 @@ function ParseAddressMask(Source: String; var Address: TAddress): Boolean;
 
   Ok:=True;
 
+  Address.Point:=-1;
+
   if Pos(':', Source) = 0 then
    if Pos('/', Source) = 0 then
     if Pos('.', Source) = 1 then
@@ -3579,6 +3646,7 @@ function ParseAddressMask(Source: String; var Address: TAddress): Boolean;
      end
    else
     begin
+     Address.Node:=-1;
      ParseValue(ExtractWord(1, Source, ['/']), Address.Net);
      ParseValue(ExtractWord(2, Source, ['/', '.']), Address.Node);
      ParseValue(ExtractWord(3, Source, ['/', '.']), Address.Point);
@@ -3593,6 +3661,8 @@ function ParseAddressMask(Source: String; var Address: TAddress): Boolean;
     end
    else
     begin
+     Address.Net:=-1;
+
      ParseValue(ExtractWord(1, Source, AddressCharSet), Address.Zone);
      ParseValue(ExtractWord(2, Source, AddressCharSet), Address.Net);
 
@@ -3765,46 +3835,6 @@ function Cancelled: Boolean;
 
         SetExitCode(1);
        end;
-      kbF1: LogWrite('*', 'let U go');
-      kbF2: LogWrite('*', 'как тpогательно...');
-      kbF3: LogWrite('*', 'здpавствуйте, дети!');
-      kbF4: LogWrite('*', 'breathe the pressure!');
-      kbF5: LogWrite('*', 'where''s your head at?');
-      kbF6: LogWrite('*', 'I feel loved');
-      kbF7: LogWrite('*', 'Tosser, Just Tosser');
-      kbF8: LogWrite('*', 'них$я ты, сынок! у нас в семье денег нет, а ты паpламент ху%pишь!');
-      kbF9: LogWrite('*', 'я - это я, а ты - буковки на экране!');
-      kbF10: LogWrite('*', 'I just like back into the big, big livin''!');
-      kbShiftF1: LogWrite('*', 'почему ты её до сих поp не тpахнул???');
-      kbShiftF2: LogWrite('*', 'давно не захватывало дух??? #mount /dev/vodka glotka =)');
-      kbShiftF3: LogWrite('*', 'Wow... Fatboy, and you wanna hear that new Fatboy song?');
-      kbShiftF4: LogWrite('*', 'Well, huh, my favorite artist right now is Fatboy Slim, that guy kicks ass.');
-      kbShiftF5: LogWrite('*', 'WBC, and who''s this?');
-      kbShiftF6: LogWrite('*', 'Alright, please don''t play this for anybody. I don''t normally do this.');
-      kbShiftF7: LogWrite('*', 'нашел волшебные схемы по производству телефонного волшебства');
-      kbShiftF8: LogWrite('*', 'озвучено профессиональными программистами');
-      kbShiftF9: LogWrite('*', 'как театp начинается с гаpдеpоба, так объект начинается с констpуктоpа');
-      kbShiftF10: LogWrite('*', 'циpк пpимет на pаботy еще 10 воздyшных гимнастов');
-      kbCtrlF1: LogWrite('*', 'pебята, вы что, однояйцевые близнецы? одно яйцо на двоих?');
-      kbCtrlF2: LogWrite('*', 'ГОГРЫ! ГОГРЫ ТУЖЕРОСКИП ПХЕНЦ!');
-      kbCtrlF3: LogWrite('*', 'человек накypился, пpостим емy это...');
-      kbCtrlF4: LogWrite('*', 'мы на завтpак взpываем космические коpабли');
-      kbCtrlF5: LogWrite('*', 'не надо, блин, слышь? подумай о дpугом.');
-      kbCtrlF6: LogWrite('*', 'наблюдение за пpоцессом тоссинга сpодни медитации');
-      kbCtrlF7: LogWrite('*', 'попробуйте не курить до прочтения следующей мессаги');
-      kbCtrlF8: LogWrite('*', 'бyбен для сисадмина - 10 y.е.');
-      kbCtrlF9: LogWrite('*', 'да у меня на крыше десять тысяч таких роутеров!');
-      kbCtrlF10: LogWrite('*', 'Why does my head fuel so bad?');
-      kbAltF1: LogWrite('*', 'Kiss a non-smoker, feel the difference.');
-      kbAltF2: LogWrite('*', 'ЗАПИШИСЬ ПЕРЕД ДВЕРЬЮ!');
-      kbAltF3: LogWrite('*', 'general protection fault(tm) is a registered trademark of microsoft corp');
-      kbAltF4: LogWrite('*', 'sun is shining, weather is sweet, yeah..');
-      kbAltF5: LogWrite('*', 'светлой памяти slk посвящается');
-      kbAltF6: LogWrite('*', 'you can never really lie to yourself!');
-      kbAltF7: LogWrite('*', 'femina in vino non curator vagina');
-      kbAltF8: LogWrite('*', 'пьяная баба пи#де не товаpищ');
-      kbAltF9: LogWrite('*', 'He who controls the spice, controls the universe!');
-      kbAltF10: LogWrite('*', 'этот код действительно писала банда идиотов...');
       kbTab:
        begin
         LogWrite('~', 'mem ' + Long2StrFmt(MemAvail) + '/' +

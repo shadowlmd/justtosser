@@ -16,11 +16,12 @@ const
  efNone                 = $0000;
  efAppend               = $0001;
  efNoHeader             = $0002;
+ efLocase               = $0004;
 
 type
  PExporter = ^TExporter;
  TExporter = object(TObject)
-  reName, reUplink: Pointer;
+  reInclude, reExclude, reUplink: Pointer;
   FileName: PString;
   Prefix: PString;
   Flags, Styles: Longint;
@@ -62,7 +63,8 @@ constructor TExporter.Init;
 
 procedure TExporter.Valid(const Linker: Pointer);
  begin
-  if reName = nil then jt.CompileRegExp('.*', reName, Linker, True);
+  if reInclude = nil then jt.CompileRegExp('.*', reInclude, Linker, True);
+  if reExclude = nil then jt.CompileRegExp('^$', reExclude, Linker, True);
   if reUplink = nil then jt.CompileRegExp('.*', reUplink, Linker, True);
   if Styles = 0 then Styles:=asNetmail or asLocal or asEchomail;
   if Formats^.Count = 0 then Formats^.SubmitAll:=True;
@@ -128,15 +130,21 @@ procedure TExporter.Parse(const Keyword: String; Value: String; const Linker: Po
    while GetToken do
     if S = 'APPEND' then Flags:=Flags or efAppend else
     if S = 'NOHEADER' then Flags:=Flags or efNoHeader else
+    if S = 'LOCASE' then Flags:=Flags or efLocase else
     if not ParseFlag(S) then
      jt.linker.Error(Linker, 'unknown format "' + S + '"');
   end;
  begin
   if Keyword = 'MASK' then
-   if reName = nil then
-    jt.CompileRegExp(jt.linker.ParseStringToken(Linker, Value), reName, Linker, True)
+   if reInclude = nil then
+    jt.CompileRegExp(jt.linker.ParseStringToken(Linker, Value), reInclude, Linker, True)
    else
     jt.linker.Error(Linker, 'redefinition of MASK') else
+  if Keyword = 'EXCLUDE' then
+   if reExclude = nil then
+    jt.CompileRegExp(jt.linker.ParseStringToken(Linker, Value), reExclude, Linker, True)
+   else
+    jt.linker.Error(Linker, 'redefinition of EXCLUDE') else
   if Keyword = 'UPLINK' then
    if reUplink = nil then
     jt.CompileRegExp(jt.linker.ParseStringToken(Linker, Value), reUplink, Linker, True)
@@ -174,6 +182,8 @@ function TExporter.GetAreaName(const Area: Pointer): String;
 
   if Prefix <> nil then
    S:=Prefix^ + S;
+
+  if (Flags and efLocase) <> 0 then stLocaseEx(S);
 
   GetAreaName:=S;
  end;
@@ -283,7 +293,8 @@ function TExporter.Applicable(const Area: Pointer; const Format: TAreaFormat): B
  begin
   jt.area.GetUplink(Area, Uplink);
 
-  Applicable:=jt.AreaMatchRegExp(reName, jt.area.GetName(Area)) and
+  Applicable:=not jt.AreaMatchRegExp(reExclude, jt.area.GetName(Area)) and
+              jt.AreaMatchRegExp(reInclude, jt.area.GetName(Area)) and
               jt.AddressMatchRegExp(reUplink, @Uplink) and
               (Styles and Format.Style <> 0) and
               (Formats^.IsIn(Format.Format));
@@ -304,7 +315,8 @@ destructor TExporter.Done;
   DisposeStr(FileName);
   DisposeStr(Prefix);
 
-  jt.DestroyRegExp(reName);
+  jt.DestroyRegExp(reInclude);
+  jt.DestroyRegExp(reExclude);
   jt.DestroyRegExp(reUplink);
 
   Dispose(Formats, Done);

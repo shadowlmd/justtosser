@@ -33,6 +33,7 @@ procedure AutoCreateFirst(var Block: TTosserAutoCreateBlock);
   fr: PForwardRequests;
   Area: Pointer;
   AreaName: String;
+  Address: TAddress;
  procedure Subscribe(const Link: Pointer); far;
   var
    LinkArea: Pointer;
@@ -74,7 +75,7 @@ procedure AutoCreateFirst(var Block: TTosserAutoCreateBlock);
    begin
     Debugger.Log('strange: expected from ' + AddressOfLink(Item^.RequestedFrom) + ', got from ' + AddressOfLink(Block.Link));
 
-    Exit;
+    //Exit;
    end;
 
   fr:=GetForwardRequests(Item^.RequestedFrom);
@@ -82,6 +83,11 @@ procedure AutoCreateFirst(var Block: TTosserAutoCreateBlock);
   Format:=fr^.GetFormat^;
 
   Debugger.Log('not prepared format: ' + Long2Str(Format.Format) + ' "' + Format.Path + '"');
+
+  //from todo
+  jt.link.GetAddress(Block.Link, Address);
+  fr^.Address:=Address;
+  //end
 
   acrPrepareAreaFormat(Format, Item^.Name^, @fr^.Address);
 

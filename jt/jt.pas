@@ -64,7 +64,6 @@ uses
 
 var
  RC: Word;
- cfg_path:string;
  {$IFDEF VIRTUALPASCAL}
  Total, TotalFree, TotalUsed, BlocksFree, BlocksUsed: Longint;
  {$ENDIF}
@@ -117,13 +116,10 @@ begin
   PrintStr('Warning! Unable to increase number of file handles, rc=#' + Long2Str(RC) + #13#10);
  {$ENDIF}
 
- InitErrorHandler;
-
  if GetEnv('JTCFG') <> '' then
- begin
-   cfg_path:=AddBackSlash(FExpand(GetEnv('JTCFG')));
-   SetfnBase(cfg_path);
- end;
+  SetfnBase(AddBackSlash(FExpand(GetEnv('JTCFG'))));
+
+ InitErrorHandler;
 
  PreparseCommandline;
 

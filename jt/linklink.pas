@@ -10,6 +10,10 @@ uses
 
      LinkAPI,
 
+     {$IfDef WIN32}
+     Windows,
+     {$EndIf}
+
      jtMHLcmn,
 
      Wizard;
@@ -420,6 +424,9 @@ procedure TLinker.Link;
 
           Inc(ReallyOrphaned);
          end;
+        {$IfDef WIN32}
+        Sleep(0);
+        {$EndIf}
        end;
      end;
 

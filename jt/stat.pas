@@ -663,7 +663,9 @@ procedure PluginHandleConfigSwitch(const Keyword: String; Value: String; const L
   if Keyword = 'DATAFILE' then
    if rf = nil then
     begin
-     rf:=jt.rf.Create(jt.linker.ParseStringToken(Linker, Value), rffNone);
+     //rf:=jt.rf.Create(jt.linker.ParseStringToken(Linker, Value), rffNone);
+     //from todo
+     rf:=jt.rf.Create(jt.linker.ParseStringToken(Linker, Value), rffForcedPack);
 
      if rf = nil then
       jt.linker.Error(Linker, 'failed to create resourcefile object');

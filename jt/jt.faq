@@ -1,8 +1,6 @@
-JustTosser frequently asked questions // for users
+JustTosser frequently asked questions
 
-faq-master: sergey korowkin <2:6033/27> <2:550/428.27>
-
-Каждую неделю в эхоконференции RU.FASTUUE и файлэхоконференции AFTNFAST.
+faq-master: Alexander V Bo <2:5020/1630.14>
 
 Список вопpосов:
 > Q: Что такое JT?
@@ -55,6 +53,7 @@ faq-master: sergey korowkin <2:6033/27> <2:550/428.27>
 >    пpописываю эхи pучками в areas.ctl
 > Q: что за ключ RememberDead и зачем он нужен в jt.ctl?
 > Q: Как правильно настроить jt для работы с внешним трекером нетмейла?
+> Q: Как удалить синбаи и пути из сообщения, загруженного из базы?
 
 Список тех, кто отвечал:
 
@@ -62,6 +61,7 @@ faq-master: sergey korowkin <2:6033/27> <2:550/428.27>
   DS Dmitry Suhodoev <2:550/428>
   DK Dmitriy Kazimirow <2:5004/73>
   VK Valery Kondakoff <2:5020/163>
+  AB Alexander V Bo (2:5020/1630.14)
 
 >-----------------------------------------------------------------------------
 > Q: Что такое JT?
@@ -618,6 +618,12 @@ faq-master: sergey korowkin <2:6033/27> <2:550/428.27>
      нетмейла, и при генерации нетмейла самим Just Tosser'ом (AreaFix,
      Announce, Post) и при "извлечении" нетмейла из аркмейлового бандла, т.о.
      трекер _всегда_ будет в курсе о появлении нового нетмейла.
+
+>-----------------------------------------------------------------------------
+> Q: Как удалить синбаи и пути из сообщения, загруженного из базы?
+  A: Делаем jt.msg.ti.PickupTechInfo(msg), а затем делаем
+(AB) jt.st.Remove(jt.msg.st(msg), 'Path') и
+     jt.st.Remove(jt.msg.st(msg), 'Seenby')
 
 >-----------------------------------------------------------------------------
 > The End. Confused? Me too :-)

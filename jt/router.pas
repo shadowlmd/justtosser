@@ -7,12 +7,13 @@ uses
 
      jtMhlCmn,
 
+     routeAPI,
+
      Objects,
 
      Dos,
 
      ccAPI,
-     routerAPI,
 
      Windows,
 
@@ -348,31 +349,11 @@ function TOmlList.SearchAddress(const Address: TAddress; var Index: xInteger): b
     end;
  end;
 
-{ TRoute }
+{ RoutePerfrom }
 
-constructor TRoute.Init(const Tokenizer, Actions: Pointer; var Atom: Pointer);
- begin
-  inherited Init('Route', Actions, Atom);
-
-  Owner:=Actions;
-
-  cc.TokenizerNext(Tokenizer, [tmOpenBracket]);
-
-  msg_:=cc.ParseNumberExpression(Tokenizer, Actions, True, []);
-
-  cc.TokenizerNext(Tokenizer, [tmComma]);
-
-  rc_:=cc.ParseNumberExpression(Tokenizer, Actions, True, []);
-
-//  if not Processed_^.Assignable then
-//   Tokenizer^.AssignableExpressionExpected(etBoolean);
-
-  cc.TokenizerNext(Tokenizer, [tmCloseBracket]);
- end;
-
-function TRoute.Execute(const Data: Pointer): TExecuteResult;
+function RoutePerfrom(const msg: Pointer): Longint;
  var
-  msg, msgp, oml: Pointer;
+  msgp, oml: Pointer;
   FromAddress: TAddress;
   ToAddress: TAddress;
   msgFromAddress, msgToAddress: TAddress;
@@ -381,27 +362,11 @@ function TRoute.Execute(const Data: Pointer): TExecuteResult;
   Index, Index2: Longint;
   RouteItem: PRouteItem;
   Ch: Char;//Temp
+  rc: Longint;
  begin
-  Execute:=erOk;
-
-  cc.ExpressionGet(msg_, Data, msg);
-
   msgp:=jt.msg.CreateParser(msg, True);
 
-  rc:=New(PccVariable, Init(Owner, etNumber, 'rc', rc_));
-
   jt.msg.p.GetFromAndToAddress(msgp, msgFromAddress, msgToAddress);
-
-  jt.msg.p.SetTextPos(msgp, jt.msg.p.GetTextSize(msgp) - 1); //Temp
-
-  jt.msg.p.ReadText(msgp, Ch, 1); //Temp
-
-  if Ch = #0 then
-   begin
-    jt.msg.p.SetTextPos(msgp, jt.msg.p.GetTextSize(msgp) - 1); //Temp
-
-    jt.msg.p.TruncateText(msgp);
-   end;
 
   RouteRules^.Search(msgFromAddress, Index, rFrom);
   RouteRules^.Search(msgToAddress, Index2, 0);
@@ -414,7 +379,9 @@ function TRoute.Execute(const Data: Pointer): TExecuteResult;
                      AddressToStrEx(msgFromAddress) + ' to ' +
                      AddressToStrEx(msgToAddress));
 
-    rc^.SetNumber(1);
+    Result:=1;
+
+    jt.msg.DestroyParser(msgp);
 
     Exit;
    end;
@@ -432,7 +399,9 @@ function TRoute.Execute(const Data: Pointer): TExecuteResult;
     jt.Logwrite('R', 'Message: ' + AddressToStrEx(msgFromAddress) +
                    ' to ' + AddressToStrEx(msgToAddress) + ' route to null');
 
-    rc^.SetNumber(2);
+    jt.msg.DestroyParser(msgp);
+
+    Result:=2;
 
     Exit;
    end;
@@ -449,12 +418,9 @@ function TRoute.Execute(const Data: Pointer): TExecuteResult;
 
   GetCurrentDateTime(DT);
 
-  with DT do
-//   jt.msg.p.PutString(msgp, #1'Via ' + AddressToStrEx(FromAddress) + ' @' +
-//                            Long2Str(Year) + lz(Month) + lz(Day) + '.' +
-//                            lz(Hour) + lz(Min) + lz(Sec) + '.' + 'UTC+' +
-//                            Long2Str(GetUTC) + ' ' + jt.core.GetTID);
+  jt.msg.p.SetTextPos(msgp, jt.msg.p.GetTextSize(msgp));
 
+  with DT do
    jt.msg.p.PutString(msgp, #1'Via ' + AddressToStrEx(FromAddress) + ' ' +
                               jt.core.GetTID + ' ' + lz(Day) + ' ' +
                               MonthNumberToMonthString(Month) + ' ' +
@@ -469,7 +435,7 @@ function TRoute.Execute(const Data: Pointer): TExecuteResult;
    begin
     jt.Logwrite('T', 'Not defined oml for ' + AddressToStrEx(ToAddress));
 
-    rc^.SetNumber(3);
+    Result:=3;
 
     Exit;
    end;
@@ -485,12 +451,42 @@ function TRoute.Execute(const Data: Pointer): TExecuteResult;
                    ' to ' + AddressToStrEx(msgToAddress) + ' packed via ' +
                    AddressToStrEx(ToAddress));
 
-    rc^.SetNumber(0);
+    Result:=0;
    end
   else
-   rc^.SetNumber(4);
+   Result:=4;
+ end;
 
+{ TRoute }
 
+constructor TRoute.Init(const Tokenizer, Actions: Pointer; var Atom: Pointer);
+ begin
+  inherited Init('Route', Actions, Atom);
+
+  Owner:=Actions;
+
+  cc.TokenizerNext(Tokenizer, [tmOpenBracket]);
+
+  msg_:=cc.ParseNumberExpression(Tokenizer, Actions, True, []);
+
+  cc.TokenizerNext(Tokenizer, [tmComma]);
+
+  rc_:=cc.ParseNumberExpression(Tokenizer, Actions, True, []);
+
+  cc.TokenizerNext(Tokenizer, [tmCloseBracket]);
+ end;
+
+function TRoute.Execute(const Data: Pointer): TExecuteResult;
+ var
+  msg: Pointer;
+ begin
+  Execute:=erOk;
+
+  cc.ExpressionGet(msg_, Data, msg);
+
+  rc:=New(PccVariable, Init(Owner, etNumber, 'rc', rc_));
+
+  rc^.SetNumber(RoutePerfrom(msg));
  end;
 
 destructor TRoute.Done;
@@ -675,110 +671,6 @@ function RouteCreator(const ATokenizer, AActions: Pointer): Pointer; export;
   RouteCreator:=Atom;
  end;
 
-procedure RoutePerfrom(msg: Pointer);
- var
-  msgp, oml: Pointer;
-  FromAddress: TAddress;
-  ToAddress: TAddress;
-  msgFromAddress, msgToAddress: TAddress;
-  Password: String;
-  DT: TDateTime;
-  Index, Index2: Longint;
-  RouteItem: PRouteItem;
-  Ch: Char;//Temp
- begin
-  msgp:=jt.msg.CreateParser(msg, True);
-
-  jt.msg.p.GetFromAndToAddress(msgp, msgFromAddress, msgToAddress);
-
-  jt.msg.p.SetTextPos(msgp, jt.msg.p.GetTextSize(msgp) - 1); //Temp
-
-  jt.msg.p.ReadText(msgp, Ch, 1); //Temp
-
-  if Ch = #0 then
-   begin
-    jt.msg.p.SetTextPos(msgp, jt.msg.p.GetTextSize(msgp) - 1); //Temp
-
-    jt.msg.p.TruncateText(msgp);
-   end;
-
-  RouteRules^.Search(msgFromAddress, Index, rFrom);
-  RouteRules^.Search(msgToAddress, Index2, 0);
-
-  if (Index = -1) and (Index2 = -1) then
-   begin
-    jt.msg.DestroyParser(msgp);
-
-    jt.Logwrite('R', 'No rule to route at this time: ' +
-                     AddressToStrEx(msgFromAddress) + ' to ' +
-                     AddressToStrEx(msgToAddress));
-    Exit;
-   end;
-
-  if Index = -1 then Index:=Index2 else
-   if Index2 = -1 then else
-    if Index > Index2 then Index:=Index2;
-
-  RouteItem:=PRouteItem(RouteRules^.At(Index));
-
-  if RouteItem^.Flags and rNull <> 0 then
-   begin
-    jt.msg.DestroyParser(msgp);
-
-    jt.Logwrite('R', 'Message: ' + AddressToStrEx(msgFromAddress) +
-                   ' to ' + AddressToStrEx(msgToAddress) + ' route to null');
-    Exit;
-   end;
-
-  if RouteItem^.Flags and rDir <> 0 then
-   ToAddress:=msgToAddress
-  else
-   ToAddress:=RouteItem^.Target^;
-
-  if Akas^.Search(ToAddress, Index) then
-   FromAddress:=PAddress(PAka(Akas^.At(Index))^.Address)^
-  else
-   FromAddress:=MainAddress^;
-
-  GetCurrentDateTime(DT);
-
-  with DT do
-//   jt.msg.p.PutString(msgp, #1'Via ' + AddressToStrEx(FromAddress) + ' @' +
-//                            Long2Str(Year) + lz(Month) + lz(Day) + '.' +
-//                            lz(Hour) + lz(Min) + lz(Sec) + '.' + 'UTC+' +
-//                            Long2Str(GetUTC) + ' ' + jt.core.GetTID);
-
-   jt.msg.p.PutString(msgp, #1'Via ' + AddressToStrEx(FromAddress) + ' ' +
-                              jt.core.GetTID + ' ' + lz(Day) + ' ' +
-                              MonthNumberToMonthString(Month) + ' ' +
-                              Long2Str(Year) + ' ' + lz(Hour) + ':' + lz(Min) +
-                              ':' + lz(Sec) + ' ' + 'UTC' + GetUTC);
-
-  jt.msg.DestroyParser(msgp);
-
-  if OmlList^.SearchAddress(ToAddress, Index) then
-   oml:=POml(OmlList^.At(Index))^.oml
-  else
-   begin
-    jt.Logwrite('T', 'Not defined oml for ' + AddressToStrEx(ToAddress));
-
-    Exit;
-   end;
-
-  if Passwords^.Search(@ToAddress, Index) then
-   Password:=GetPString(PPassword(Passwords^.At(Index))^.PW)
-  else
-   Password:='';
-
-  if Recycle(oml, Sessions, msg, FromAddress, ToAddress, Password) then
-   begin
-    jt.Logwrite('R', 'Message from ' + AddressToStrEx(msgFromAddress) +
-                   ' to ' + AddressToStrEx(msgToAddress) + ' packed via ' +
-                   AddressToStrEx(ToAddress));
-   end;
- end;
-
-
 { PluginSetup }
 
 function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; const Plugin: Pointer): Boolean; export;
@@ -831,64 +723,14 @@ procedure PluginShutdown; export;
 
 procedure PluginHandleCommand(const Command, Param: Longint); export;
  begin
-  if Command = rcFlush then Flush;
-  if Command = jtpcPluginSectionStart then
-   jt.core.GetMainAddress(MainAddress^);
+  if Command = rcFlush then Flush else
+  if Command = jtpcPluginSectionStart then jt.core.GetMainAddress(MainAddress^) else
   if Command = cmdRoute then RoutePerfrom(pointer(Param));
  end;
 
 { PluginHandleConfigSwitch }
 
 procedure PluginHandleConfigSwitch(const Keyword: String; Value: String; const Linker: Pointer); export;
- function StrToAddress(Source: String; var Address: TAddress): Boolean;
-  begin
-   StrToAddress:=False;
-
-   if Source = '' then
-    Exit;
-
-   if Source[1] in ['/', ':'] then
-    Delete(Source, 1, 1);
-
-   if Pos('@', Source) <> 0 then
-    Source:=Copy(Source, 1, Pos('@', Source) - 1);
-
-   if Source = '' then
-    Exit;
-
-   if Pos(':', Source) = 0 then
-    if Pos('/', Source) = 0 then
-     if Pos('.', Source) = 1 then
-      begin
-       Delete(Source, 1, 1);
-
-       StrToAddress:=Str2Integer(Source, Address.Point);
-      end
-     else
-      begin
-       StrToAddress:=Str2Integer(ExtractWord(1, Source, ['.']), Address.Node) and
-                     Str2Integer(ExtractWord(2, Source, ['.']), Address.Point);
-      end
-    else
-     begin
-      StrToAddress:=Str2Integer(ExtractWord(1, Source, ['/']), Address.Net) and
-                    Str2Integer(ExtractWord(2, Source, ['/', '.']), Address.Node) and
-                    Str2Integer(ExtractWord(3, Source, ['/', '.']), Address.Point);
-
-      PatchAddress(paZone, MainAddress^, Address);
-     end
-    else
-   if Pos('/', Source) <> 0 then
-    begin
-     StrToAddress:=Str2Integer(ExtractWord(1, Source, AddressCharSet), Address.Zone) and
-                   Str2Integer(ExtractWord(2, Source, AddressCharSet), Address.Net) and
-                   Str2Integer(ExtractWord(3, Source, AddressCharSet), Address.Node) and
-                   Str2Integer(ExtractWord(4, Source, AddressCharSet), Address.Point);
-    end
-   else
-    StrToAddress:=Str2Integer(ExtractWord(1, Source, AddressCharSet), Address.Zone) and
-                  Str2Integer(ExtractWord(2, Source, AddressCharSet), Address.Net);
-  end;
  procedure ParsePW;
   var
    Address: TAddress;
@@ -898,7 +740,7 @@ procedure PluginHandleConfigSwitch(const Keyword: String; Value: String; const L
 
    ClearAddress(Address);
 
-   if not StrToAddress(S, Address) then
+   if not jt.StrToAddress(S, Address) then
     jt.linker.Error(Linker, 'Invalid address');
 
    S:=jt.linker.ParseStringToken(Linker, Value);
@@ -913,7 +755,7 @@ procedure PluginHandleConfigSwitch(const Keyword: String; Value: String; const L
   begin
    ClearAddress(Address);
 
-   if not StrToAddress(jt.linker.ParseWord(Linker, Value), Address) then
+   if not jt.StrToAddress(jt.linker.ParseWord(Linker, Value), Address) then
     jt.linker.Error(Linker, 'Invalid address');
 
    if not jt.core.IsOurAddress(Address) then
@@ -929,7 +771,8 @@ procedure PluginHandleConfigSwitch(const Keyword: String; Value: String; const L
 
    for I:=1 to K do
     begin
-     ClearAddress(Mask);
+     //ClearAddress(Mask);
+     Mask:=MainAddress^;
 
      if not jt.ParseAddressMask(Replace(ExtractWord(I, Value, [' ']), 'ALL', '*:*/*.*'), Mask) then
       jt.linker.Error(Linker, 'Invalid address mask')
@@ -1116,14 +959,14 @@ procedure PluginHandleConfigSwitch(const Keyword: String; Value: String; const L
        S:=jt.linker.ParseWord(Linker, Value);
       end
      else
-      if not StrToAddress(S, Target) then
+      if not jt.StrToAddress(S, Target) then
        jt.linker.Error(Linker, 'Invalid target address');
 
    if (Flags and rTime) <> 0 then
     begin
      if S = 'NULL' then Flags:=Flags or rNull else
       if S = 'DIR' then Flags:=Flags or rDir else
-       if not StrToAddress(S, Target) then
+       if not jt.StrToAddress(S, Target) then
         jt.linker.Error(Linker, 'Invalid target address');
     end;
 
@@ -1145,7 +988,8 @@ procedure PluginHandleConfigSwitch(const Keyword: String; Value: String; const L
 
    for I:=1 to K do
     begin
-     ClearAddress(Mask);
+//     ClearAddress(Mask);
+     Mask:=MainAddress^;
 
      if not jt.ParseAddressMask(ExtractWord(I, Value, [' ']), Mask) then
       jt.linker.Error(Linker, 'Invalid address mask')

@@ -97,6 +97,15 @@ type
   destructor Done; virtual;
  end;
 
+ PMod = ^TMod;
+ TMod = object(TNumberExpression)
+  A, B: PNumberExpression;
+
+  constructor Init(const AA: PNumberExpression; const Tokenizer: PTokenizer; const AOwner: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
  Pston = ^Tston;
  Tston = object(TNumberExpression)
   Expression: PStringExpression;
@@ -138,6 +147,8 @@ function nnotCreator(const ATokenizer, AActions: Pointer): Pointer;
 function nandCreator(const AExpression, ATokenizer, AActions: Pointer): Pointer;
 function norCreator(const AExpression, ATokenizer, AActions: Pointer): Pointer;
 function nxorCreator(const AExpression, ATokenizer, AActions: Pointer): Pointer;
+
+function modCreator(const AExpression, ATokenizer, AActions: Pointer): Pointer;
 
 function stonCreator(const ATokenizer, AActions: Pointer): Pointer;
 function ntosCreator(const ATokenizer, AActions: Pointer): Pointer;
@@ -412,6 +423,38 @@ destructor TNXor.Done;
   inherited Done;
  end;
 
+{ TMod }
+
+constructor TMod.Init(const AA: PNumberExpression; const Tokenizer: PTokenizer; const AOwner: PActions);
+ var
+  AB: PNumberExpression;
+ begin
+  AB:=AOwner^.ParseNumberExpression(Tokenizer, True, []);
+
+  inherited Init(AA^.Name^ + ' mod ' + AB^.Name^, AOwner);
+
+  A:=AA;
+  B:=AB;
+ end;
+
+procedure TMod.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  AA, BB: Longint;
+ begin
+  A^.Get(ExecuteData, AA);
+  B^.Get(ExecuteData, BB);
+
+  Longint(Value):=AA mod BB;
+ end;
+
+destructor TMod.Done;
+ begin
+  Dispose(B, Done);
+  Dispose(A, Done);
+
+  inherited Done;
+ end;
+
 { Tston }
 
 constructor Tston.Init(const Tokenizer: PTokenizer; const AOwner: PActions);
@@ -572,6 +615,11 @@ function norCreator(const AExpression, ATokenizer, AActions: Pointer): Pointer;
 function nxorCreator(const AExpression, ATokenizer, AActions: Pointer): Pointer;
  begin
   nxorCreator:=New(PNXor, Init(AExpression, ATokenizer, AActions));
+ end;
+
+function modCreator(const AExpression, ATokenizer, AActions: Pointer): Pointer;
+ begin
+  modCreator:=New(PMod, Init(AExpression, ATokenizer, AActions));
  end;
 
 function stonCreator(const ATokenizer, AActions: Pointer): Pointer;

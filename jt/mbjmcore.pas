@@ -191,7 +191,7 @@ procedure TJamMap.Reload;
      begin
       if Base^.ReadBaseHeader(rc) then
        begin
-        jt.Report('JAM ActiveMessages fixed in ' + Base^.Path^ +
+        jt.Report('JAM ActiveMessages fixed in ' + JustFileName(Base^.Path^) +
                                         ': was ' + Long2Str(Base^.BaseHeader.ActiveMessages) +
                                     ', must be ' + Long2Str(Count), True);
 

@@ -76,13 +76,13 @@ procedure SetfnJT(const FName: String);
 
 procedure SetfnBase(Base: String);
  begin
-    Base:=AddBackSlash(FExpand(Base));
+  Base:=AddBackSlash(FExpand(Base));
 
-    JTBase:=Base;
+  JTBase:=Base;
 
-    SetfnAreas(Base + JustFileName(fnAreas));
-    SetfnLinks(Base + JustFileName(fnLinks));
-    SetfnJT(Base + JustFileName(fnJT));
+  SetfnAreas(Base + JustFileName(fnAreas));
+  SetfnLinks(Base + JustFileName(fnLinks));
+  SetfnJT(Base + JustFileName(fnJT));
  end;
 
 { cmdlineLoadSwitchesFrom }

@@ -180,11 +180,18 @@ procedure TAvailFormatter.BeforeGroup(const Group: PAvailGroup);
  end;
 
 procedure TAvailFormatter.DoItem(const Item: PForwardRequestListItem);
+ var
+  S: String;
  begin
   with Rows^.Add^ do
    begin
     Insert(New(PColumn, Init(0, colListAreaNameWrapped, colListAreaName, caLeft, Item^.Name^)));
-    Insert(New(PColumn, Init(1, 0, colListDescription, caLeft, GetPString(Item^.Desc))));
+    //from todo
+    GetPStringEx(Item^.Desc, S);
+    if S = '' then
+     jt.rests.GetValue(restDefaultDesc, nil, Item^.Name, S);
+    Insert(New(PColumn, Init(1, 0, colListDescription, caLeft, S)));
+    //Insert(New(PColumn, Init(1, 0, colListDescription, caLeft, GetPString(Item^.Desc))));
    end;
 
   if Rows^.Count > FlushLimit then

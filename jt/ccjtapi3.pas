@@ -21,6 +21,7 @@ uses
      ccRoot,
      ccSupp,
      ccToken,
+     ccCommon,
 
      jtMHLcmn,
 
@@ -31,6 +32,47 @@ uses
 procedure AddJTAPIProtos(const Target: PActions);
 
 implementation
+
+{ stDestroy(const st: Pointer); }
+
+type
+ PstDestroy = ^TstDestroy;
+ TstDestroy = object(TAction)
+  _st: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TstDestroy.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('stDestroy', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _st:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+function TstDestroy.Execute(const Data: PExecuteData): TExecuteResult;
+ var
+  __st: Pointer;
+ begin
+  _st^.Get(Data, __st);
+
+  jt.st.Destroy(__st);
+
+  Execute:=erOk;
+ end;
+
+destructor TstDestroy.Done;
+ begin
+  Dispose(_st, Done);
+
+  inherited Done;
+ end;
 
 { stAdd(const st: Pointer; const Name: String; const Data: Pointer;
    const Service: TStorageService); }
@@ -4113,6 +4155,57 @@ destructor TDestroyAddress.Done;
   inherited Done;
  end;
 
+{ StrToAddress(Source: String; var Address: TAddress): Boolean; }
+
+type
+ PStrToAddress = ^TStrToAddress;
+ TStrToAddress = object(TBooleanExpression)
+  _Source: PStringExpression;
+  _Address: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TStrToAddress.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('StrToAddress', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _Source:=Actions^.ParseStringExpression(Tokenizer, True);
+
+  Tokenizer^.Next([tmComma]);
+
+  _Address:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  if not _Address^.Assignable then
+   Tokenizer^.AssignableExpressionExpected(etNumber);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TStrToAddress.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __Source: String;
+  __Address: PAddress;
+ begin
+  _Source^.Get(ExecuteData, __Source);
+  _Address^.Get(ExecuteData, __Address);
+
+  Boolean(Value):=jt.StrToAddress(__Source, 
+    __Address^);
+ end;
+
+destructor TStrToAddress.Done;
+ begin
+  Dispose(_Source, Done);
+  Dispose(_Address, Done);
+
+  inherited Done;
+ end;
+
 { ParseAddressMask(Source: String; var Address: TAddress): Boolean; }
 
 type
@@ -4429,101 +4522,9 @@ destructor TDestroyRegExp.Done;
   inherited Done;
  end;
 
-{ AddressMatchRegExp(const RegExp: Pointer; const Address: PAddress):
-   Boolean; }
-
-type
- PAddressMatchRegExp = ^TAddressMatchRegExp;
- TAddressMatchRegExp = object(TBooleanExpression)
-  _RegExp: PNumberExpression;
-  _Address: PNumberExpression;
-
-  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
-  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
-  destructor Done; virtual;
- end;
-
-constructor TAddressMatchRegExp.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+function CreatorSTDESTROY(const Tokenizer, Actions: Pointer): Pointer;
  begin
-  inherited Init('AddressMatchRegExp', Actions);
-
-  Tokenizer^.Next([tmOpenBracket]);
-
-  _RegExp:=Actions^.ParseNumberExpression(Tokenizer, True, []);
-
-  Tokenizer^.Next([tmComma]);
-
-  _Address:=Actions^.ParseNumberExpression(Tokenizer, True, []);
-
-  Tokenizer^.Next([tmCloseBracket]);
- end;
-
-procedure TAddressMatchRegExp.Get(const ExecuteData: PExecuteData; var Value);
- var
-  __RegExp: Pointer;
-  __Address: PAddress;
- begin
-  _RegExp^.Get(ExecuteData, __RegExp);
-  _Address^.Get(ExecuteData, __Address);
-
-  Boolean(Value):=jt.AddressMatchRegExp(__RegExp, 
-    __Address);
- end;
-
-destructor TAddressMatchRegExp.Done;
- begin
-  Dispose(_RegExp, Done);
-  Dispose(_Address, Done);
-
-  inherited Done;
- end;
-
-{ AreaMatchRegExp(const RegExp: Pointer; const Area: PString): Boolean; }
-
-type
- PAreaMatchRegExp = ^TAreaMatchRegExp;
- TAreaMatchRegExp = object(TBooleanExpression)
-  _RegExp: PNumberExpression;
-  _Area: PNumberExpression;
-
-  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
-  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
-  destructor Done; virtual;
- end;
-
-constructor TAreaMatchRegExp.Init(const Tokenizer: PTokenizer; const Actions: PActions);
- begin
-  inherited Init('AreaMatchRegExp', Actions);
-
-  Tokenizer^.Next([tmOpenBracket]);
-
-  _RegExp:=Actions^.ParseNumberExpression(Tokenizer, True, []);
-
-  Tokenizer^.Next([tmComma]);
-
-  _Area:=Actions^.ParseNumberExpression(Tokenizer, True, []);
-
-  Tokenizer^.Next([tmCloseBracket]);
- end;
-
-procedure TAreaMatchRegExp.Get(const ExecuteData: PExecuteData; var Value);
- var
-  __RegExp: Pointer;
-  __Area: PString;
- begin
-  _RegExp^.Get(ExecuteData, __RegExp);
-  _Area^.Get(ExecuteData, __Area);
-
-  Boolean(Value):=jt.AreaMatchRegExp(__RegExp, 
-    __Area);
- end;
-
-destructor TAreaMatchRegExp.Done;
- begin
-  Dispose(_RegExp, Done);
-  Dispose(_Area, Done);
-
-  inherited Done;
+  CreatorSTDESTROY:=New(PstDestroy, Init(Tokenizer, Actions));
  end;
 
 function CreatorSTADD(const Tokenizer, Actions: Pointer): Pointer;
@@ -4991,6 +4992,11 @@ function CreatorDESTROYADDRESS(const Tokenizer, Actions: Pointer): Pointer;
   CreatorDESTROYADDRESS:=New(PDestroyAddress, Init(Tokenizer, Actions));
  end;
 
+function CreatorSTRTOADDRESS(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorSTRTOADDRESS:=New(PStrToAddress, Init(Tokenizer, Actions));
+ end;
+
 function CreatorPARSEADDRESSMASK(const Tokenizer, Actions: Pointer): Pointer;
  begin
   CreatorPARSEADDRESSMASK:=New(PParseAddressMask, Init(Tokenizer, Actions));
@@ -5021,20 +5027,11 @@ function CreatorDESTROYREGEXP(const Tokenizer, Actions: Pointer): Pointer;
   CreatorDESTROYREGEXP:=New(PDestroyRegExp, Init(Tokenizer, Actions));
  end;
 
-function CreatorADDRESSMATCHREGEXP(const Tokenizer, Actions: Pointer): Pointer;
- begin
-  CreatorADDRESSMATCHREGEXP:=New(PAddressMatchRegExp, Init(Tokenizer, Actions));
- end;
-
-function CreatorAREAMATCHREGEXP(const Tokenizer, Actions: Pointer): Pointer;
- begin
-  CreatorAREAMATCHREGEXP:=New(PAreaMatchRegExp, Init(Tokenizer, Actions));
- end;
-
 { AddJTAPIProtos }
 
 procedure AddJTAPIProtos(const Target: PActions);
  begin
+  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('STDESTROY', CreatorSTDESTROY)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('STADD', CreatorSTADD)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('STREMOVE', CreatorSTREMOVE)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('STGET', CreatorSTGET)));
@@ -5148,6 +5145,7 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('DESTROYAREAFORMAT', CreatorDESTROYAREAFORMAT)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('NEWADDRESS', CreatorNEWADDRESS)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('DESTROYADDRESS', CreatorDESTROYADDRESS)));
+  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('STRTOADDRESS', CreatorSTRTOADDRESS)));
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('PARSEADDRESSMASK',
     CreatorPARSEADDRESSMASK)));
   Target^.Identifiers^.AddIdentifier(imStringExpressionProto, New(PProtoCreator, Init('UNPARSEADDRESSMASK',
@@ -5158,10 +5156,6 @@ procedure AddJTAPIProtos(const Target: PActions);
     CreatorCOMPAREADDRESSMASK)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('COMPILEREGEXP', CreatorCOMPILEREGEXP)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('DESTROYREGEXP', CreatorDESTROYREGEXP)));
-  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('ADDRESSMATCHREGEXP',
-    CreatorADDRESSMATCHREGEXP)));
-  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('AREAMATCHREGEXP',
-    CreatorAREAMATCHREGEXP)));
  end;
 
 end.

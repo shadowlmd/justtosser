@@ -27,9 +27,11 @@ procedure TossNetmail(const msg: Pointer);
   Source: Longint;
   Block: TNetmailMessageTossBlock;
   Area: Pointer;
-  rc: String;
+  rc, AreaName: String;
  begin
   TossingStatus('netmail');
+
+  msgst:=jt.msg.st(msg);
 
   if jt.msg.GetArea(msg) = nil then
    Area:=jt.area.SeekNetmail
@@ -40,10 +42,12 @@ procedure TossNetmail(const msg: Pointer);
     if Area = nil then
      Area:=jt.area.SeekNetmail;
 
-    jt.msg.SetArea(msg, '');
+    if (Longint(jt.st.Get(msgst, 'Source')) <> tsLocalInbound) and
+       (Longint(jt.st.Get(msgst, 'Source')) <> tsBaseInbound) then
+     jt.msg.SetArea(msg, '');
    end;
 
-  msgst:=jt.msg.st(msg);
+  GetPStringEx(jt.area.GetName(Area), AreaName);
 
   PacketFromEmpty:=jt.st.Get(msgst, 'Packet.From') = nil;
   PacketToEmpty:=jt.st.Get(msgst, 'Packet.To') = nil;
@@ -85,11 +89,14 @@ procedure TossNetmail(const msg: Pointer);
 
     msgp:=jt.msg.CreateParser(msg, True);
 
+    ClearAddress(FromAddress);
     ClearAddress(ToAddress);
 
     jt.msg.p.GetToAddress(msgp, ToAddress);
+    jt.msg.p.GetFromAddress(msgp, FromAddress);
 
-    if not jt.core.IsOurAddress(ToAddress) then
+    if (not jt.core.IsOurAddress(ToAddress)) and
+       (not jt.core.IsOurAddress(FromAddress)) then
      jt.msg.SetAttributes(msg, jt.msg.GetAttributes(msg) or maTransit);
 
     jt.msg.DestroyParser(msgp);
@@ -105,13 +112,12 @@ procedure TossNetmail(const msg: Pointer);
 
   if not TossToBase(msg, Area, rc) then
    begin
-    jt.LogWrite('?', 'Failed to toss to ' + jt.area.GetName(jt.area.SeekNetmail)^ + ': ' + rc + ', recycling via ' +
+    jt.LogWrite('?', 'Failed to toss to ' + AreaName + ': ' + rc + ', recycling via ' +
      GetTossSourceName(tsBaseInbound));
 
     Recycle(BaseRecycler, BaseRecyclerSessions, msg);
-   end
-  else
-    jt.list.Add(jt.list.ImportList, jt.area.GetName(Area)^);
+   end else
+   jt.list.Add(jt.list.ImportList, AreaName);
  end;
 
 end.

@@ -208,6 +208,7 @@ type
   procedure ParseLOG(const Value: String);
   procedure ParseCOMPRESSCFG(const Value: String);
   procedure ParseARCHIVERSPATH(const Value: String);
+  procedure ParseSCRIPTSPATH(const Value: String);
   procedure ParseNETMAIL(const Value: String);
   procedure ParseBADMAIL(const Value: String);
   procedure ParseIMPORTLIST(const Value: String);
@@ -1706,29 +1707,25 @@ procedure TCompressLinker.ParseIDENT(const Value: String);
  end;
 
 procedure TCompressLinker.ParseADD(const Value: String);
-var s:string;
  begin
   if Archiver^.Add = nil then
-  begin
-   if (Value=JustFilename(Value)) and (Configuration.ArchiversPath<>nil) then
-    s:=Configuration.ArchiversPath^+Value
-   else
-    s:=Value;
-   Archiver^.Add:=NewStr(s);
-  end;
+   begin
+    if (Value = JustFilename(Value)) and (Configuration.ArchiversPath <> nil) then
+     Archiver^.Add:=NewStr(Configuration.ArchiversPath^ + Value)
+    else
+     Archiver^.Add:=NewStr(Value);
+   end;
  end;
 
 procedure TCompressLinker.ParseEXTRACT(const Value: String);
-var s:string;
  begin
   if Archiver^.Extract = nil then
-  begin
-   if (Value=JustFilename(Value)) and (Configuration.ArchiversPath<>nil) then
-    s:=Configuration.ArchiversPath^+Value
-   else
-    s:=Value;
-   Archiver^.Extract:=NewStr(s);
-  end;
+   begin
+    if (Value=JustFilename(Value)) and (Configuration.ArchiversPath<>nil) then
+     Archiver^.Extract:=NewStr(Configuration.ArchiversPath^ + Value)
+    else
+     Archiver^.Extract:=NewStr(Value);
+   end;
  end;
 
 procedure TCompressLinker.ParseOS(const Keyword, Value: String);
@@ -1776,6 +1773,7 @@ procedure TJTLinker.ParseHandle(const Keyword, Value: String);
   if Keyword = 'LOG' then ParseLOG(Value) else
   if Keyword = 'COMPRESSCFG' then ParseCOMPRESSCFG(Value) else
   if Keyword = 'ARCHIVERSPATH' then ParseARCHIVERSPATH(Value) else
+  if Keyword = 'SCRIPTSPATH' then ParseSCRIPTSPATH(Value) else
   if Keyword = 'NETMAIL' then ParseNETMAIL(Value) else
   if Keyword = 'BADMAIL' then ParseBADMAIL(Value) else
   if Keyword = 'IMPORTLIST' then ParseIMPORTLIST(Value) else
@@ -1886,6 +1884,13 @@ procedure TJTLinker.ParseARCHIVERSPATH(const Value: String);
   DisposeStr(Configuration.ArchiversPath);
 
   Configuration.ArchiversPath:=NewStr(AddBackSlash(ParseString(Value)));
+ end;
+
+procedure TJTLinker.ParseSCRIPTSPATH(const Value: String);
+ begin
+  DisposeStr(Configuration.ScriptsPath);
+
+  Configuration.ScriptsPath:=NewStr(ParseString(Value));
  end;
 
 procedure TJTLinker.ParseNETMAIL(const Value: String);

@@ -24,6 +24,7 @@ procedure SetupJTAPI;
   jt.core.AtFormat:=HostAPI.coreAtFormat;
   jt.core.SeekFormat:=HostAPI.coreSeekFormat;
   jt.core.mbi:=HostAPI.corembi;
+  jt.core.GetScriptsPath:=HostAPI.coreGetScriptsPath;
 
   jt.linker.v.Create:=HostAPI.linkervCreate;
   jt.linker.v.Destroy:=HostAPI.linkervDestroy;
@@ -429,6 +430,7 @@ procedure SetupJTAPI;
   jt.DestroyAreaFormat:=HostAPI.DestroyAreaFormat;
   jt.NewAddress:=HostAPI.NewAddress;
   jt.DestroyAddress:=HostAPI.DestroyAddress;
+  jt.StrToAddress:=HostAPI.StrToAddress;
   jt.ParseAddressMask:=HostAPI.ParseAddressMask;
   jt.UnparseAddressMask:=HostAPI.UnparseAddressMask;
   jt.CompileAddressMask:=HostAPI.CompileAddressMask;
@@ -476,5 +478,5 @@ procedure SetupJTAPI;
   jt.ReplaceMacros:=HostAPI.ReplaceMacros;
   jt.PrintStrStdErr:=HostAPI.JTAPIPrintStrStdErr;
 
-  { total: 33 sections, 442 entries }
+  { total: 33 sections, 444 entries }
  end;

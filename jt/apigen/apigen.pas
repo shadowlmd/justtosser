@@ -6,8 +6,8 @@ uses
      APICmn,
      APIccCmn,
 
-     Wizard,
-     Leaker;
+     Wizard{,
+     Leaker};
 
 var
  Root, Section: PSection;
@@ -15,7 +15,7 @@ var
  PlugUtilRoot, jtMHLcmnRoot: PCustomSection;
  Prefix: String;
  Mode: (pmNone, pmData);
- Leak: Longint;
+// Leak: Longint;
  K: Byte;
 
 { ParseSection }
@@ -192,7 +192,7 @@ procedure WritePlugins(const Section: PSection);
 begin
  PrintStr(Title + ' v' + Version + ' (q) by ' + Copyright + '.'#13#10#13#10);
 
- LeakFix(Leak);
+// LeakFix(Leak);
 
  Root:=New(PSection, Init('JTAPI', nil));
  WizardRoot:=New(PCustomSection, Init('Wizard', nil));
@@ -332,11 +332,11 @@ begin
 
        SoftPrefixMode:=True;
 
-       ccImport('E:\Engine\Tools\Wizard.pas', WizardRoot);
-       ccImport('E:\Engine\JT\ccSupp.pas', SupportRoot);
-       ccImport('E:\Engine\JT\PlugSIDE.pas', PlugSideRoot);
-       ccImport('E:\Engine\JT\PlugUTIL.pas', PlugUtilRoot);
-       ccImport('E:\Engine\JT\jtMHL\jtMHLcmn.pas', jtMHLcmnRoot);
+       ccImport('Wizard.pas', WizardRoot);
+       ccImport('ccSupp.pas', SupportRoot);
+       ccImport('PlugSIDE.pas', PlugSideRoot);
+       ccImport('PlugUTIL.pas', PlugUtilRoot);
+       ccImport('jtMHL\jtMHLcmn.pas', jtMHLcmnRoot);
 
        { ccJTAPI? }
 
@@ -410,8 +410,8 @@ begin
 
  PrintStr('well done, master.'#13#10);
 
- LeakCount(Leak);
+// LeakCount(Leak);
 
- if Leak <> 0 then
-  PrintStr(#13#10'memory leak: ' + Long2Str(Leak) + #13#10);
+{ if Leak <> 0 then
+  PrintStr(#13#10'memory leak: ' + Long2Str(Leak) + #13#10);}
 end.

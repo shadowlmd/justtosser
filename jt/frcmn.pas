@@ -31,6 +31,9 @@ const
  restMaxRequestsBy      : Pointer               = nil; { restriction }
  restMaxRequestsTo      : Pointer               = nil; { restriction }
 
+ //from todo
+ restDefaultDesc        : Pointer               = nil; { restriction }
+
  Debugger               : TDebugger = (Enabled: False; Prefix: 'dbgFwdReq');
 
 implementation

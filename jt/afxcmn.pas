@@ -29,7 +29,7 @@ var
  ccafBeforeProcess              : PccHook;
  ccafProcessLine                : PccHook;
  ccafPostReply                  : PccHook; { msg, msgp }
- ccafSubscribe              : PccHook;
+ ccafSubscribe                  : PccHook;
 
 type
  PAreasGroupTitle = ^TAreasGroupTitle;

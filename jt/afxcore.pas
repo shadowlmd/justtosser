@@ -720,14 +720,13 @@ procedure TAreafixParser.PerformSubscribe(Mask: String);
               Rights:=jt.link.area.GetACS(LinkArea);
 
               if ccAvailable then
-              with ccafSubscribe^ do
-              begin
-                AddConstant('LINK', etNumber)^.SetNumber(Longint(Link));
-                AddVariable('AREA', etNumber)^.SetNumber(Longint(AArea));
+               with ccafSubscribe^ do
+                begin
+                 AddConstant('LINK', etNumber)^.SetNumber(Longint(Link));
+                 AddVariable('AREA', etNumber)^.SetNumber(Longint(AArea));
 
-                Execute;
-              end;
-
+                 Execute;
+                end;
 
               jt.msg.Add(Reply, '+' + Name + ': subscribed (' + Rights + ')');
 

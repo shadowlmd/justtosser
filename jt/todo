@@ -1,3 +1,10 @@
+acr:
+ - прикручивание имени эхи к восьми символам при автосоздании?
+ - fidokill.na в acr
+
+router:
+ маски адресов Listed и Unlisted
+
 scanner:
  Restriction <> <.*> ScanKillSent
  Restriction <> <.*> ScanKillInExportList
@@ -120,10 +127,6 @@ mbmsg:
  - ещё хорошо бы к плагину ExportTo прикрутить что-то вроде @links - можно
    будет рисовать списки всех подписаных на эхи, имхо, удобнее jtm'а
  - paranoidalbox в outbound
-
-acr:
- - прикручивание имени эхи к восьми символам при автосоздании?
- - fidokill.na в acr
 
 jtm:
  - сохpанение ластpидов после jtm/convert

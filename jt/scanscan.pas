@@ -12,7 +12,7 @@ uses
 
      ScanAPI,
      ScanCmn,
-     routerAPI,
+     routeAPI,
 
      mbAPI,
 
@@ -309,17 +309,17 @@ procedure TScanner.ExportMessage(const Amsg: Pointer; var Did: Boolean);
   { // area }
 
   if Area = jt.Area.SeekNetmail then
-  begin
-     if routeAvailable then
+   begin
+    if routeAvailable then
      begin
-        Route(Amsg);
-        Did:=true;
-     end
-     else
-        jt.LogWrite('!', 'router.dll not loaded');
-  end
-  else
-  begin
+      Route(Amsg);
+
+      Did:=False;
+     end else
+
+     jt.LogWrite('!', 'router.dll not loaded');
+   end else
+   begin
     jt.msg.SetArea(Amsg, AreaName);
 
     jt.st.Add(jt.msg.st(Amsg), 'Source', Pointer(tsLocalInbound), nil);
@@ -335,7 +335,7 @@ procedure TScanner.ExportMessage(const Amsg: Pointer; var Did: Boolean);
     { // were ended? }
 
     if Block.Did then
-    Exit;
+     Exit;
 
     msg:=jt.msg.Clone(Amsg, mcfCloneAll);
 
@@ -352,59 +352,58 @@ procedure TScanner.ExportMessage(const Amsg: Pointer; var Did: Boolean);
     Callbacks[saMessageScanGeneral]^.ChainedPointer(scMessageScanGeneral, @Block, False);
 
     if Block.Area <> nil then
-    begin
-        { // tid & fromaddress }
+     begin
+      { // tid & fromaddress }
 
-        msgp:=jt.msg.CreateParser(msg, False);
+      msgp:=jt.msg.CreateParser(msg, False);
 
-        jt.msg.p.SetKludge(msgp, #1'TID:', #1'TID: ' + jt.core.GetTID);
+      jt.msg.p.DeleteKludge(msgp, #1'AREA:');
 
-        ClearAddress(FromAddress);
+      jt.msg.p.SetKludge(msgp, #1'TID:', #1'TID: ' + jt.core.GetTID);
 
-        jt.msg.p.GetFromAddress(msgp, FromAddress);
+      ClearAddress(FromAddress);
 
-        if (not FixMSGID) and IsCleanAddress(FromAddress) then
-        begin
+      jt.msg.p.GetFromAddress(msgp, FromAddress);
+
+      if (not FixMSGID) and IsCleanAddress(FromAddress) then
+       begin
         jt.Report('Failed to scan msg ' + Long2Str(No) + ' in ' + AreaName + ': unable to get valid fromaddress', True);
 
         Inc(Errors);
 
         Did:=False;
-        end
-        else
-        begin
+       end else
+       begin
         if IsCleanAddress(FromAddress) then
-        begin
-            jt.area.GetAka(Area, FromAddress);
+         begin
+          jt.area.GetAka(Area, FromAddress);
 
-            jt.msg.p.SetFromAddress(msgp, FromAddress, True);
-        end;
+          jt.msg.p.SetFromAddress(msgp, FromAddress, True);
+         end;
 
         jt.msg.ti.PickupTechInfo(msg);
 
         jt.msg.ti.DoTechInfo(nil, Area, msg, @FromAddress);
 
         if (Callbacks[saMessageScanFirst]^.ChainedPointer(scMessageScanFirst, @Block, False) = nil) and
-            (Callbacks[saMessageScan]^.ChainedPointer(scMessageScan, @Block, False) = nil) and
-            (Callbacks[saMessageScanLast]^.ChainedPointer(scMessageScanLast, @Block, False) = nil) then
-        begin
-            jt.msg.ti.DropTechInfo(msg);
+           (Callbacks[saMessageScan]^.ChainedPointer(scMessageScan, @Block, False) = nil) and
+           (Callbacks[saMessageScanLast]^.ChainedPointer(scMessageScanLast, @Block, False) = nil) then
+         begin
+          jt.msg.ti.DropTechInfo(msg);
 
-            jt.tossscan.TossMessageToLinks(msg, Area, nil);
+          jt.tossscan.TossMessageToLinks(msg, Area, nil);
 
-            Did:=True;
-        end
-        else
-        Did:=Block.Did;
-        end;
+          Did:=True;
+         end else
+         Did:=Block.Did;
+       end;
 
-        jt.msg.DestroyParser(msgp);
-    end
-    else
-       Did:=Block.Did;
+      jt.msg.DestroyParser(msgp);
+     end else
+     Did:=Block.Did;
 
     jt.msg.Destroy(msg);
-    end;
+   end;
  end;
 
 function TScanner.CheckAttributes(const Attributes: Longint): Boolean;
