@@ -40,7 +40,7 @@ ArchiversPath "E:\Engine\Arcs"
 ; путь, где будут искаться архивы. по умолчанию ищутся в текущем каталоге или
 ; берётся из переменной окружения %PATH%
 
-ScriptDir "E:\Engine\JT\scripts"
+ScriptsPath "E:\Engine\JT\scripts"
 ; путь, где будут искаться скрипты. по умолчанию в текущем каталоге
 
 Netmail "POWER.NETMAIL"
