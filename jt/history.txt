@@ -516,3 +516,9 @@
  * sorter: научен понимать tzutc.
  * plugins.ctl: удален ключ ScriptDir.
  * scanner: была отломана обработка netmail письма.
+ * router: переменная RouteNullToNetmail. подробности в plugins.ctl
+ * scanner: теперь netmail это не  только  главный  нетмейл,  но  и
+   остальные нетмейл области
+ * scanner: теперь хуки действуют и на Netmail
+ * scanner: добавлена константа в cc хуках IsNetmail
+ * buns.cc: Netmail

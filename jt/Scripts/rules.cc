@@ -12,9 +12,6 @@ if matchre(Subject,'(rules|¯à ¢¨« |Offtopic List|!! ‘„€ ˆ‘€’œ H…‹œ‡Ÿ !!)')and 
    and(AreaName<>'TWIT')then
      {
        LogWrite('i', 'Ruleses in area '+AreaName);
-       Area:=nil;
-       bunsRMsgs:=bunsRMsgs + 1;
-
        Carbon(msg, 'RULESES');
        Area:=0;
    };

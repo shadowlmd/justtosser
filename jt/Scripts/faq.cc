@@ -14,9 +14,6 @@ hook taMessageTossBase
      (AreaName<>'FAQ') and (AreaName<>'TWIT') then
      {
        LogWrite('i', 'Faq in area '+AreaName);
-       Area:=nil;
-       bunsFMsgs:=bunsFMsgs + 1;
-
        Carbon(msg, 'FAQ');
        Area:=0;
    };
