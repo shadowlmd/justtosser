@@ -54,7 +54,7 @@ procedure AutoCreateLast(var Block: TTosserAutoCreateBlock);
 
   Debugger.Log('got message from ' + AddressToStrEx(Address) + ' to ' + jt.msg.GetArea(Block.msg)^);
 
-  if jt.rests.Check(AutoCreateRestriction, @Address, jt.area.GetName(Block.Area)) then
+  if jt.rests.Check(AutoCreateRestriction, @Address, jt.msg.GetArea(Block.msg)) then
    Exit;
 
   st:=jt.link.st(Block.Link);
