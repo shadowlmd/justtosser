@@ -535,3 +535,4 @@
    rc.txt -> doc\develop\rc.txt
    squish.txt -> doc\develop\squish.txt
    doc\rtlfixes.txt -> doc\develop\rtlfixes.txt
+ * сменили копирайт на (c) by sk & JTDT, http://justtosser.sf.net, 200x-2003.

@@ -22,7 +22,7 @@ const
  Version                                = '1.1.' + Build;
  Title                                  = 'JT';
  FullTitle                              = 'JustTosser';
- Copyright                              = '(c) by sergey korowkin // [nike.elk.ru], 2000-3.';
+ Copyright                              = '(c) by sk & JTDT, http://justtosser.sf.net, 200x-2003.';
 
  DebugTitle                             = {$IFDEF DEVELOPING}
                                           ' (*)'
