@@ -99,11 +99,11 @@ if "(release|station)" CopyLibraryTo "W" "F:\Fido\JT\1\Plugins.W32\"
 if "release" CopyExecutableTo "W" "Release\W32\jt32.exe"
 if "release" CopyLibraryTo "W" "Release\W32\Plugins.W32\"
 
-if "release" CopyExecutableTo "O" "Release\OS2\jt2.exe"
-if "release" CopyLibraryTo "O" "Release\OS2\Plugins.OS2\"
+;if "release" CopyExecutableTo "O" "Release\OS2\jt2.exe"
+;if "release" CopyLibraryTo "O" "Release\OS2\Plugins.OS2\"
 
-if "release" CopyExecutableTo "D" "Release\DOS\jt.exe"
-if "release" CopyLibraryTo "D" "Release\DOS\Plugins.DOS\"
+;if "release" CopyExecutableTo "D" "Release\DOS\jt.exe"
+;if "release" CopyLibraryTo "D" "Release\DOS\Plugins.DOS\"
 
 if "release" CopyModulesSourceTo "Release\Develop\@module\"
 
