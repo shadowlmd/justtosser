@@ -78,10 +78,10 @@ hook afPostReply
 // (напpимеp для того, чтобы тpэкеp запаковал ответ), то это можно сделать
 // следующим обpазом:
 //
-// hook afPostReply
-//  {
-//   TouchOnce('e:\jtfield\flags\netscan');
-//  };
+ hook afPostReply
+  {
+//   TouchOnce('c:\fido\system\flags\netmail.flg');
+  };
 
 // если вам необходимо ставить на все генеpиpуемые аpеафиксом сообщения
 // какой-нибудь атpибут, напpимеp, Crash, то сделайте это как-нибудь так:
@@ -90,3 +90,73 @@ hook afPostReply
 //  {
 //   msgSetAttributes(msg, msgGetAttributes(msg) nor maCrash);
 //  };
+
+
+// afSubscribe вызывается для каждой эхи на которую подписывается линк
+// Link - линк с которым мы работаем
+// Area - эха, на которую он подписался
+hook afSubscribe
+number RULESESarea, msg, msgp, mb, no, msg2, link2, msgp2, rr, main_addr;
+string rc, S, sysop;
+{
+  RULESESarea:=AreaSeek('RULESES');
+  if areaLock(RULESESarea, mb, rc) then
+  {
+    if not mbLock(mb) then
+    {
+      LogWrite('?', 'Failed to lock RULESES');
+      Exit;
+    };
+
+    for No:=mbCount(mb) - 1 downto 0 do
+    {
+       if mbLoad(mb, No, msg, rc, mfNone) then
+       {
+          msgp:=msgCreateParser(msg, True);
+          if msgpGetKludge(msgp, Chr(1) + 'AREA: ', S) then
+          {
+             S:=ExtractWord(2, S, ' ');
+             if S=GetAreaName(Area) then
+             {
+                LogWrite('#', 'Sending ruleses of area '+GetAreaName(Area)+' to '+AddressOfLink(Link));
+
+                msg2:=msgClone(msg, mcfCloneAll);
+                msgp2:=msgCreateParser(msg2, True);
+
+                msgpDeleteKludge(msgp2, Chr(1)+'AREA: ');
+
+                main_addr:=NewAddressEx(0, 0, 0, 0);
+                coreGetMainAddress(main_addr);
+
+                link2:=NewAddressEx(0, 0, 0, 0);
+                if StrToAddress(AddressOfLink(Link), link2) then {};
+
+                msgpSetFromAndToAddress(msgp2, main_addr, link2, true);
+
+                coreGetMainSysop(sysop);
+                msgSetFromName(msg2, sysop);
+                msgSetToName(msg2, 'sysop');
+
+                Route(msg2, rr);
+
+                msgDestroyParser(msgp2);
+                msgDestroy(msg2);
+                DestroyAddress(main_addr);
+                DestroyAddress(link2);
+
+                break;
+             };
+          };
+          msgDestroyParser(msgp);
+          msgDestroy(msg);
+       }
+       else
+          LogWrite('?', 'Failed to load msg ' + ntos(No) + ' from RULESES: ' + rc);
+    };
+
+    mbUnlock(mb);
+    areaUnlock(RULESESarea, mb);
+    }
+  else
+    LogWrite('?', 'Failed to open RULESES: ' + rc);
+};
