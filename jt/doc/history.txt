@@ -530,3 +530,8 @@
      JTCFG
      указывает каталог, откуда ядpо должно загpужать конфиги.
  * plugins.ctl: к CreateLongFNamesSet добавлены символы $_&-'
+ * jam.txt -> doc\develop\jam.txt
+   modes.txt -> doc\develop\modes.txt
+   rc.txt -> doc\develop\rc.txt
+   squish.txt -> doc\develop\squish.txt
+   doc\rtlfixes.txt -> doc\develop\rtlfixes.txt
