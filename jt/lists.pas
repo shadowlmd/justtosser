@@ -28,6 +28,7 @@ type
   procedure Expand;
   procedure Flush;
  private
+  procedure Read;
   procedure TransformString(var S: String);
  end;
 
@@ -48,45 +49,18 @@ uses
 { TList }
 
 constructor TList.Init(const AFName: String);
- var
-  F: Text;
-  S: String;
  begin
   inherited Init($10, $10);
 
   FName:=NewStr(AFName);
 
   if FName <> nil then
-   begin
-    if IOResult <> 0 then;
-
-    Assign(F, FName^);
-
-    Reset(F);
-
-    if IOResult = 0 then
-     begin
-      while not Eof(F) do
-       begin
-        ReadLn(F, S);
-
-        TransformString(S);
-
-        if (S <> '') and (Lookup(S) = nil) then
-         Insert(NewStr(S));
-       end;
-
-      Close(F);
-      if IOResult <> 0 then;
-
-      Erase(F);
-      if IOResult <> 0 then;
-     end;
-   end;
+    Read;
  end;
 
 destructor TList.Done;
  begin
+  Read;
   Flush;
 
   DisposeStr(FName);
@@ -166,13 +140,7 @@ procedure TList.Flush;
 
     if Count > 0 then
      begin
-      Append(F);
-
-      if IOResult<>0 then
-         ReWrite(F)
-      else
-         WriteLn(F);
-
+      ReWrite(F);
       if IOResult=0 then
        begin
         ForEach(@WriteItem);
@@ -185,6 +153,35 @@ procedure TList.Flush;
  end;
 
 { private methods }
+
+procedure TList.Read;
+ var
+  F: Text;
+  S: String;
+begin
+   Assign(F, FName^);
+
+   Reset(F);
+
+   if IOResult = 0 then
+   begin
+      while not Eof(F) do
+      begin
+         ReadLn(F, S);
+
+         TransformString(S);
+
+         if (S <> '') and (Lookup(S) = nil) then
+            Insert(NewStr(S));
+      end;
+
+      Close(F);
+      if IOResult <> 0 then;
+
+      Erase(F);
+      if IOResult <> 0 then;
+   end;
+end;
 
 procedure TList.TransformString(var S: String);
  var
