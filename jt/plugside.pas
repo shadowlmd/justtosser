@@ -12,7 +12,7 @@ uses
      jtMHLcmn;
 
 const
- RequiredKernelVersion          = 1257;
+ RequiredKernelVersion          = 1258;
 
 const             { area actions }
  aaCreated      = $00000001;
