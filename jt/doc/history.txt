@@ -520,5 +520,13 @@
  * scanner: теперь netmail это не  только  главный  нетмейл,  но  и
    остальные нетмейл области
  * scanner: теперь хуки действуют и на Netmail
+ * todo -> doc\todo
+   jt.faq -> doc\jt.faq
+   history.txt -> doc\history.txt
+   readme.txt -> doc\readme.txt
  * scanner: добавлена константа в cc хуках IsNetmail
  * buns.cc: Netmail
+ * doc\env.txt: добавлено:
+     JTCFG
+     указывает каталог, откуда ядpо должно загpужать конфиги.
+ * plugins.ctl: к CreateLongFNamesSet добавлены символы $_&-'
