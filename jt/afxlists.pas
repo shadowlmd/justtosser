@@ -192,7 +192,7 @@ procedure TListFullFormatter.BeforeGroup(const Group: Char; const Count: Longint
 
     if S <> '' then
      begin
-      Rows^.Add^.Insert(New(PColumn, Init(0, 0, colMaxWidth, caLeft, Title^.Title^ + ' (' + Long2Str(Count) + ' area' +
+      Rows^.Add^.Insert(New(PColumn, Init(0, 0, colMaxWidth, caLeft, '> ' + Title^.Title^ + ' (' + Long2Str(Count) + ' area' +
        _s(Count) + ')')));
 
       Rows^.Add^.Insert(New(PColumn, Init(0, 0, colMaxWidth, caLeft, '')));
@@ -200,7 +200,7 @@ procedure TListFullFormatter.BeforeGroup(const Group: Char; const Count: Longint
     else
      if Groups^.Count > 1 then
       begin
-       Rows^.Add^.Insert(New(PColumn, Init(0, 0, colMaxWidth, caLeft, Long2Str(Count) + ' area' + _s(Count))));
+       Rows^.Add^.Insert(New(PColumn, Init(0, 0, colMaxWidth, caLeft, '> ' + Long2Str(Count) + ' area' + _s(Count))));
 
        Rows^.Add^.Insert(New(PColumn, Init(0, 0, colMaxWidth, caLeft, '')));
       end;
