@@ -68,6 +68,8 @@ const
  ccStartupHook          : PccHook               = nil;
  ccHelpHook             : PccHook               = nil;
 
+ ScriptDir              :string                 = '';
+
 const
  AutoExecFName                                  = 'autoexec.cc';
 
@@ -424,7 +426,7 @@ function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; c
   ccHelpHook:=New(PccHook, Init('CCHELP'));
 
   if ExistFile(AutoExecFName) then
-   begin
+  begin
     CommandLine:=ccScriptsRoot^.Identifiers^.AddIdentifier(imExtendedProto, New(PCommandLineProto, Init('COMMANDLINE')));
     CommandLineLoad:=ccScriptsRoot^.Identifiers^.AddIdentifier(imExtendedProto, New(PCommandLineLoadProto,
       Init('COMMANDLINELOAD')));
@@ -445,7 +447,7 @@ function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; c
 procedure PluginStartup; export;
  procedure Perform(const FName: PString); far;
   begin
-   CompileScript(FName^);
+   CompileScript(ScriptDir+FName^);
   end;
  begin
   ccScriptsFirst^.ForEach(@Perform);
@@ -511,6 +513,9 @@ procedure PluginHandleConfigSwitch(const Keyword: String; Value: String; const L
  var
   S: String;
  begin
+  if Keyword = 'SCRIPTDIR' then
+    ScriptDir:=AddBackSlash(FExpand(jt.linker.ParseStringToken(Linker, Value)))
+  else
   if Keyword = 'SCRIPT' then
    begin
     S:=jt.linker.ParseStringToken(Linker, Value);
