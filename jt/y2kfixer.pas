@@ -44,6 +44,7 @@ procedure FixMessage(const msg: Pointer; const Area: Pointer; const Netmail: Boo
   Bullshit: String;
   msgp: Pointer;
   Address, Aka: TAddress;
+  nowsec, msgsec:longint;
  begin
   if not y2kfGathered then
    begin
@@ -56,9 +57,13 @@ procedure FixMessage(const msg: Pointer; const Area: Pointer; const Netmail: Boo
   jt.msg.GetWritten(msg, DT);
   jt.msg.GetWritten(msg, OriginalDT);
 
+  DateTimeToUnixDateTime(DT, msgsec);
+  GetCurrentDateTime(DT2);
+  DateTimeToUnixDateTime(DT2, nowsec);
+
   with DT do
    begin
-    if (Year < CurYear - y2kfLastYearFactor) or (Year > CurYear + y2kfNextYearFactor) then
+    if ((msgsec<nowsec) and (nowsec-msgsec > y2kfLastYearFactor*365*24*60*60)) or ((msgsec>nowsec) and(msgsec-nowsec > y2kfNextYearFactor*365*24*60*60)) then
      Year:=CurYear;
 
     if Month <  1 then Month:=CurMonth;
@@ -75,8 +80,6 @@ procedure FixMessage(const msg: Pointer; const Area: Pointer; const Netmail: Boo
 
     if Sec   <  0 then Sec:=CurSec;
     if Sec   > 59 then Sec:=CurSec;
-
-    GetCurrentDateTime(DT2);
 
     if GregorianToJulian(DT) - GregorianToJulian(DT2) > 300 then
      Dec(Year);
@@ -124,7 +127,7 @@ procedure Toss(var Block: TTossMessageBlock);
 
 procedure TossNetmail(var Block: TNetmailMessageTossBlock);
  begin
-  FixMessage(Block.msg, jt.area.SeekNetmail, False);
+  FixMessage(Block.msg, jt.area.SeekNetmail, True);
  end;
 
 { PluginSetup }
