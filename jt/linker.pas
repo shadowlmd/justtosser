@@ -207,6 +207,7 @@ type
   procedure ParseSYSOP(const Value: String);
   procedure ParseLOG(const Value: String);
   procedure ParseCOMPRESSCFG(const Value: String);
+  procedure ParseARCHIVERSPATH(const Value: String);
   procedure ParseNETMAIL(const Value: String);
   procedure ParseBADMAIL(const Value: String);
   procedure ParseIMPORTLIST(const Value: String);
@@ -1705,15 +1706,29 @@ procedure TCompressLinker.ParseIDENT(const Value: String);
  end;
 
 procedure TCompressLinker.ParseADD(const Value: String);
+var s:string;
  begin
   if Archiver^.Add = nil then
-   Archiver^.Add:=NewStr(Value);
+  begin
+   if (Value=JustFilename(Value)) and (Configuration.ArchiversPath<>nil) then
+    s:=Configuration.ArchiversPath^+Value
+   else
+    s:=Value;
+   Archiver^.Add:=NewStr(s);
+  end;
  end;
 
 procedure TCompressLinker.ParseEXTRACT(const Value: String);
+var s:string;
  begin
   if Archiver^.Extract = nil then
-   Archiver^.Extract:=NewStr(Value);
+  begin
+   if (Value=JustFilename(Value)) and (Configuration.ArchiversPath<>nil) then
+    s:=Configuration.ArchiversPath^+Value
+   else
+    s:=Value;
+   Archiver^.Extract:=NewStr(s);
+  end;
  end;
 
 procedure TCompressLinker.ParseOS(const Keyword, Value: String);
@@ -1760,6 +1775,7 @@ procedure TJTLinker.ParseHandle(const Keyword, Value: String);
   if Keyword = 'SYSOP' then ParseSYSOP(Value) else
   if Keyword = 'LOG' then ParseLOG(Value) else
   if Keyword = 'COMPRESSCFG' then ParseCOMPRESSCFG(Value) else
+  if Keyword = 'ARCHIVERSPATH' then ParseARCHIVERSPATH(Value) else
   if Keyword = 'NETMAIL' then ParseNETMAIL(Value) else
   if Keyword = 'BADMAIL' then ParseBADMAIL(Value) else
   if Keyword = 'IMPORTLIST' then ParseIMPORTLIST(Value) else
@@ -1863,6 +1879,13 @@ procedure TJTLinker.ParseCOMPRESSCFG(const Value: String);
   DisposeStr(Configuration.CompressCfg);
 
   Configuration.CompressCfg:=NewStr(ParseString(Value));
+ end;
+
+procedure TJTLinker.ParseARCHIVERSPATH(const Value: String);
+ begin
+  DisposeStr(Configuration.ArchiversPath);
+
+  Configuration.ArchiversPath:=NewStr(AddBackSlash(ParseString(Value)));
  end;
 
 procedure TJTLinker.ParseNETMAIL(const Value: String);
