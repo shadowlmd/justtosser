@@ -693,3 +693,7 @@ Restriction <> <.*> StatCatchDetailed
 Restriction <> <.*> StatCatchQuotePercent
 ;Restriction <.*> <.*> StatInfoAfterToss
 ; см. описание плагина Statistix
+
+;Restriction <> <^(POWER\.|RU\.VP$)> SortFirst
+;Restriction <> <^RU\.TEENAGERS$> SortLast
+;Restriction <> <^RU\.TEENAGERS$> SortDisabled
