@@ -11,6 +11,7 @@ uses
      PrioAPI,
      mbAPI,
      jtMHLcmn,
+     Windows,
      Wizard;
 
 const
@@ -25,6 +26,7 @@ const
  SortAreas              : PAreaList = nil;
  Timeout = 100;
  MaxMsg:Longint = 0;
+ CitysFile:     String  ='cities.def';
 
 type
 
@@ -55,6 +57,76 @@ type
   destructor Done; virtual;
  end;
 
+var
+ UTC: Longint;
+
+procedure GetUTC(var TZUTC: Longint);
+ var
+  UTCTime, LocalTime: TSystemTime;
+ begin
+  GetLocalTime(LocalTime);
+
+  GetSystemTime(UTCTime);
+
+  TZUTC:=(LocalTime.wHour * 100) - (UTCTime.WHour * 100) + LocalTime.wMinute - UTCTime.wMinute;
+ end;
+
+function ParseTZ(S: String;var TZ: Longint): Boolean;
+ var
+  A: Longint;
+  Prefix: Char;
+begin
+  ParseTZ:=False;
+
+  PreFix:='+';
+
+  if not (S[1] in ['0'..'9']) then
+   begin
+    PreFix:=S[1];
+    Delete(S, 1, 1);
+   end;
+
+  if not (PreFix in ['+', '-']) then Exit;
+  if not Str2Longint(Copy(S, Length(S) - 1, 2), A) then Exit;
+  TZ:=A;
+  if not Str2Longint(Copy(S, 1, 2), A) then Exit;
+  TZ:=TZ + A * 100;
+  if PreFix = '-' then TZ:=-TZ;
+
+  Result:=True;
+end;
+
+function GetRealTime (msg:pointer; netmail:boolean):longint;
+ var
+  DT: TDateTime;
+  msgp: Pointer;
+  TZKludge: String;
+  TZ: Longint;
+  SecsO: Longint;
+  WithTZ: Boolean;
+ begin
+    jt.msg.GetWritten(msg, DT);
+    DateTimeToUnixDateTime(DT, SecsO);
+
+    msgp:=jt.msg.CreateParser(msg, netmail);
+    WithTZ:=jt.msg.p.GetKludge(msgp, #1'TZUTC: ', TZKludge);
+    jt.msg.DestroyParser(msgp);
+
+    if WithTZ then
+    begin
+        TZKludge:=Copy(TZKludge, 9, 255);
+        if not ParseTZ(TZKludge, TZ) then
+           TZ:=UTC;
+    end
+    else
+    begin
+       TZ:=UTC;
+    end;
+
+    Result:=SecsO+(UTC-TZ)*36;
+ end;
+
+
 { TSorter }
 
 constructor TSorter.Init(const AArea: Pointer; const ACurrent, ATotal: Longint);
@@ -70,8 +142,6 @@ begin
    Total:=ATotal;
 
    GetPStringEx(jt.area.GetName(Area), AreaName);
-
-//   mbi:=jt.area.mbi(Area);
 
    if not jt.area.Lock(Area, mb, rc) then
    begin
@@ -156,9 +226,6 @@ var
   tm :TDateTime;
   TempList1, TempList2 :Plist;//вспомогательные пеРЕменные
 begin
-   Timer:=Clock;
-   GlobalTimer:=Clock;
-
    if jt.mb.extendedopened(mb, eooGetLastRead, LastRead) then//пробуем взять ластрид
    begin
       LastRead:=jt.mb.GlobalToNo(mb, LastRead);
@@ -182,6 +249,9 @@ begin
    else
       First:=LastRead+1;
 
+   Timer:=Clock;
+   GlobalTimer:=Clock;
+
    if count>1 then
    begin
     for i:=First to TotalNo-1 do
@@ -200,10 +270,8 @@ begin
         end
         else
         begin//добавление элемента в список
-            jt.msg.GetWritten(msg, tm);//время его написания...
-
+            sec:=GetRealTime(msg, false);
             jt.msg.Destroy(msg);
-            DateTimeToUnixDateTime(tm, sec);//переводим его в Юникс-формат
             new(TempList1);
             TempList1^.index:=i;
             TempList1^.Oldindex:=i;
@@ -375,15 +443,32 @@ begin
 
    RegisterPriorityAction('sorting');
 
-   PluginSetup:=True;
+      PluginSetup:=True;
 end;
 
 { PluginStartup }
 
 procedure PluginStartup; export;
+var cf:text;
+    str:string;
+  function ParseStr (str:string):boolean;
+  begin
+
+  end;
 begin
    if SortAreas^.HaveSense then
       jt.EnqueueCommand(SorterPlugin, SortPerform, 0, cwAfterToss);
+
+   GetUTC(UTC);
+
+   assign(cf, CitysFile);
+   reset(cf);
+   while not eof(cf) do
+   begin
+      ReadLn(cf, str);
+      if not ParseStr(str) then
+         error;
+   end;
 end;
 
 { PluginShutdown }
@@ -440,7 +525,12 @@ begin
     MaxMsg:=jt.linker.ParseNumber(Linker, Value);
   end
   else
-    jt.linker.Error(Linker, 'syntax error');
+    if KeyWord = 'CITYSFILE' then
+    begin
+        CitysFile:=jt.linker.ParseString(Linker, Value);
+    end
+    else
+        jt.linker.Error(Linker, 'syntax error');
 end;
 
 

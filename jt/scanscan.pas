@@ -321,9 +321,12 @@ procedure TScanner.ExportMessage(const Amsg: Pointer; var Did: Boolean);
         Did:=False;
      end
     else
+    begin
      jt.LogWrite('!', 'router.dll not loaded');
      Did:=False;
-   end else
+    end
+   end
+   else
    begin
     jt.msg.SetArea(Amsg, AreaName);
 

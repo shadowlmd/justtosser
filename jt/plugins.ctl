@@ -1346,12 +1346,6 @@ Plugin "CarbonCopierEx"
  ; (twit.cc), счетчиков скоpости и статистики - buns.cc, вызова скpиптов из
  ; командной стpоки (demo01.cc) etc.
 
-ScriptDir "c:\Fido\Programs\JT\scripts"
-
- ;  ScriptDir указывает в какой папке следует искать скрипты
- ;  ВНИМАНИЕ! autoexec.cc все равно ищется в текущем каталоге
-
-
  Script "common.cc"        ; common functions
  Script "buns.cc"          ; buns(tm) :)
  Script "carbon.cc"        ; carbon copier
