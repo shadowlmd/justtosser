@@ -77,7 +77,9 @@ constructor TList.Init(const AFName: String);
        end;
 
       Close(F);
+      if IOResult <> 0 then;
 
+      Erase(F);
       if IOResult <> 0 then;
      end;
    end;
@@ -160,25 +162,25 @@ procedure TList.Flush;
  begin
   if FName <> nil then
    begin
-    if IOResult <> 0 then;
-
     Assign(F, FName^);
 
-    if Count = 0 then
-     Erase(F)
-    else
+    if Count > 0 then
      begin
-      Rewrite(F);
+      Append(F);
 
-      if IOResult = 0 then
+      if IOResult<>0 then
+         ReWrite(F)
+      else
+         WriteLn(F);
+
+      if IOResult=0 then
        begin
         ForEach(@WriteItem);
 
         Close(F);
+        if IOResult <> 0 then;
        end;
      end;
-
-    if IOResult <> 0 then;
    end;
  end;
 
