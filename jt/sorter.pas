@@ -453,7 +453,7 @@ var cf:text;
     str:string;
   function ParseStr (str:string):boolean;
   begin
-
+    Result:=true;
   end;
 begin
    if SortAreas^.HaveSense then
@@ -467,7 +467,10 @@ begin
    begin
       ReadLn(cf, str);
       if not ParseStr(str) then
-         error;
+      begin
+         jt.LogWrite('!', 'Error parsing '+CitysFile);
+         halt;
+      end;
    end;
 end;
 

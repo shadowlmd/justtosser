@@ -241,6 +241,8 @@ function TSubFields.Read(const Stream: PStream; Size: Longint; var rc: String): 
   ASubField: TJamSubField;
   Data: PChar;
  begin
+  Read:=False;
+
   while Size > 0 do
    begin
     Stream^.Read(ASubField, SizeOf(ASubField));
@@ -251,7 +253,12 @@ function TSubFields.Read(const Stream: PStream; Size: Longint; var rc: String): 
 
       Stream^.Reset;
 
-      Read:=False;
+      Exit;
+     end;
+
+    if ASubField.Length < 0 then
+     begin
+      rc:='invalid subfield length';
 
       Exit;
      end;

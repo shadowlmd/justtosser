@@ -305,97 +305,93 @@ procedure TScanner.ExportMessage(const Amsg: Pointer; var Did: Boolean);
   msg, msgp: Pointer;
   FromAddress: TAddress;
   Block: TScanMessageBlock;
-  RBlock:TRouteBlock;
+  Format: TAreaFormat;
+  RBlock: TRouteBlock;
  begin
   { // area }
 
-  if Area = jt.Area.SeekNetmail then
+  jt.area.GetFormat(Area, Format);
+
+  if (Format.Style = asNetmail) and not routeAvailable then
    begin
-    if routeAvailable then
-     begin
-      RBlock.msg:=Amsg;
-      Route(@RBlock);
-      if RBlock.RouteResult = 0 then
-        Did:=True
-      else
-        Did:=False;
-     end
-    else
-    begin
-     jt.LogWrite('!', 'router.dll not loaded');
-     Did:=False;
-    end
-   end
-   else
+    jt.LogWrite('!', 'router.dll not loaded');
+
+    Did:=False;
+   end;
+
+  jt.msg.SetArea(Amsg, AreaName);
+
+  jt.st.Add(jt.msg.st(Amsg), 'Source', Pointer(tsLocalInbound), nil);
+
+  { // do my whistle, bitch! }
+
+  Block.Area:=Area;
+  Block.msg:=Amsg;
+  Block.Did:=False;
+
+  Callbacks[saMessageScanMaster]^.ChainedPointer(scMessageScanMaster, @Block, False);
+
+  { // were ended? }
+
+  if Block.Did then
+   Exit;
+
+  msg:=jt.msg.Clone(Amsg, mcfCloneAll);
+
+  { // attributes }
+
+  jt.msg.SetAttributes(msg, jt.msg.GetAttributes(msg) and not (maSent or maScanned or maLocal));
+
+  { // general hook }
+
+  Block.Area:=Area;
+  Block.msg:=msg;
+  Block.Did:=False;
+
+  Callbacks[saMessageScanGeneral]^.ChainedPointer(scMessageScanGeneral, @Block, False);
+
+  if Block.Area <> nil then
    begin
-    jt.msg.SetArea(Amsg, AreaName);
+    { // tid & fromaddress }
 
-    jt.st.Add(jt.msg.st(Amsg), 'Source', Pointer(tsLocalInbound), nil);
+    msgp:=jt.msg.CreateParser(msg, Format.Style = asNetmail);
 
-    { // do my whistle, bitch! }
+    jt.msg.p.DeleteKludge(msgp, #1'AREA:');
 
-    Block.Area:=Area;
-    Block.msg:=Amsg;
-    Block.Did:=False;
+    jt.msg.p.SetKludge(msgp, #1'TID:', #1'TID: ' + jt.core.GetTID);
 
-    Callbacks[saMessageScanMaster]^.ChainedPointer(scMessageScanMaster, @Block, False);
+    ClearAddress(FromAddress);
 
-    { // were ended? }
+    jt.msg.p.GetFromAddress(msgp, FromAddress);
 
-    if Block.Did then
-     Exit;
-
-    msg:=jt.msg.Clone(Amsg, mcfCloneAll);
-
-    { // attributes }
-
-    jt.msg.SetAttributes(msg, jt.msg.GetAttributes(msg) and not (maSent or maScanned or maLocal));
-
-    { // general hook }
-
-    Block.Area:=Area;
-    Block.msg:=msg;
-    Block.Did:=False;
-
-    Callbacks[saMessageScanGeneral]^.ChainedPointer(scMessageScanGeneral, @Block, False);
-
-    if Block.Area <> nil then
+    if (not FixMSGID) and IsCleanAddress(FromAddress) then
      begin
-      { // tid & fromaddress }
+      jt.Report('Failed to scan msg ' + Long2Str(No) + ' in ' + AreaName + ': unable to get valid fromaddress', True);
 
-      msgp:=jt.msg.CreateParser(msg, False);
+      Inc(Errors);
 
-      jt.msg.p.DeleteKludge(msgp, #1'AREA:');
-
-      jt.msg.p.SetKludge(msgp, #1'TID:', #1'TID: ' + jt.core.GetTID);
-
-      ClearAddress(FromAddress);
-
-      jt.msg.p.GetFromAddress(msgp, FromAddress);
-
-      if (not FixMSGID) and IsCleanAddress(FromAddress) then
+      Did:=False;
+     end else
+     begin
+      if IsCleanAddress(FromAddress) then
        begin
-        jt.Report('Failed to scan msg ' + Long2Str(No) + ' in ' + AreaName + ': unable to get valid fromaddress', True);
+        jt.area.GetAka(Area, FromAddress);
 
-        Inc(Errors);
+        jt.msg.p.SetFromAddress(msgp, FromAddress, True);
+       end;
 
-        Did:=False;
-       end else
+      if Format.Style <> asNetmail then
        begin
-        if IsCleanAddress(FromAddress) then
-         begin
-          jt.area.GetAka(Area, FromAddress);
-
-          jt.msg.p.SetFromAddress(msgp, FromAddress, True);
-         end;
-
         jt.msg.ti.PickupTechInfo(msg);
 
         jt.msg.ti.DoTechInfo(nil, Area, msg, @FromAddress);
+       end;
 
-        if (Callbacks[saMessageScanFirst]^.ChainedPointer(scMessageScanFirst, @Block, False) = nil) and
-           (Callbacks[saMessageScan]^.ChainedPointer(scMessageScan, @Block, False) = nil) and
-           (Callbacks[saMessageScanLast]^.ChainedPointer(scMessageScanLast, @Block, False) = nil) then
+      if (Callbacks[saMessageScanFirst]^.ChainedPointer(scMessageScanFirst, @Block, False) = nil) and
+         (Callbacks[saMessageScan]^.ChainedPointer(scMessageScan, @Block, False) = nil) and
+         (Callbacks[saMessageScanLast]^.ChainedPointer(scMessageScanLast, @Block, False) = nil) then
+       begin
+        if Format.Style <> asNetmail then
          begin
           jt.msg.ti.DropTechInfo(msg);
 
@@ -403,15 +399,25 @@ procedure TScanner.ExportMessage(const Amsg: Pointer; var Did: Boolean);
 
           Did:=True;
          end else
-         Did:=Block.Did;
-       end;
+         begin
+          RBlock.msg:=msg;
 
-      jt.msg.DestroyParser(msgp);
-     end else
-     Did:=Block.Did;
+          Route(@RBlock);
 
-    jt.msg.Destroy(msg);
-   end;
+          if RBlock.RouteResult = 0 then
+           Did:=True
+          else
+           Did:=False;
+         end;
+       end else
+       Did:=Block.Did;
+     end;
+
+    jt.msg.DestroyParser(msgp);
+   end else
+   Did:=Block.Did;
+
+  jt.msg.Destroy(msg);
  end;
 
 function TScanner.CheckAttributes(const Attributes: Longint): Boolean;

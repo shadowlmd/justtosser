@@ -131,6 +131,8 @@ const
 
  rcFlush                                            = $1001;
 
+ RouteNullToNetmail             : Boolean           = False;
+
  rTime                          : Longint           = 1;
  rNull                          : Longint           = 2;
  rDir                           : Longint           = 4;
@@ -353,11 +355,11 @@ function TOmlList.SearchAddress(const Address: TAddress; var Index: xInteger): b
 
 function RoutePerfrom(const msg: Pointer): Longint;
  var
-  msgp, oml: Pointer;
+  msgp, msg2, oml: Pointer;
   FromAddress: TAddress;
   ToAddress: TAddress;
   msgFromAddress, msgToAddress: TAddress;
-  Password: String;
+  Password, Area: String;
   DT: TDateTime;
   Index, Index2: Longint;
   RouteItem: PRouteItem;
@@ -398,8 +400,27 @@ function RoutePerfrom(const msg: Pointer): Longint;
 
     Result:=2;
 
+    if RouteNullToNetmail then
+     begin
+      GetPStringEx(jt.area.GetName(jt.area.SeekNetmail), Area);
+      if GetPString(jt.msg.GetArea(msg)) <> Area then
+       begin
+        msg2:=jt.msg.Clone(msg, mcfCloneAll);
+
+        jt.msg.SetArea(msg2, Area);
+
+        jt.st.Add(jt.msg.st(msg2), 'Source', Pointer(tsLocalInbound), nil);
+
+        jt.tossscan.TossMessage(msg2);
+
+        Result:=0;
+       end;
+     end;
+
     Exit;
    end;
+
+  jt.msg.SetArea(msg, '');
 
   if RouteItem^.Flags and rDir <> 0 then
    ToAddress:=msgToAddress
@@ -993,6 +1014,7 @@ procedure PluginHandleConfigSwitch(const Keyword: String; Value: String; const L
    RouteRules^.Insert(New(PRouteItem, Init(Target, TimePeriods, Flags, Addresses)));
   end;
  begin
+  if KeyWord = 'ROUTENULLTONETMAIL' then RouteNullToNetmail:=jt.linker.ParseBoolean(Linker, Value) else
   if KeyWord = 'AKA' then ParseAka else
   if KeyWord = 'PASSWORD' then ParsePW else
   if KeyWord = 'OML' then ParseOml else

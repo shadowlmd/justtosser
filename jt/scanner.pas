@@ -149,6 +149,7 @@ procedure PerformHook(const Action: TScannerAction; var Stuff);
   Hook: PccHook;
   smb: TScanMessageBlock absolute Stuff;
   varDone, varArea, varmsg: PccVariable;
+  Format: TAreaFormat;
  begin
   Hook:=ccHook[Action];
 
@@ -162,6 +163,10 @@ procedure PerformHook(const Action: TScannerAction; var Stuff);
      varDone:=Hook^.AddVariable('DONE', etBoolean);
      varArea:=Hook^.AddVariable('AREA', etNumber);
      varmsg:=Hook^.AddVariable('MSG', etNumber);
+
+     jt.area.GetFormat(smb.Area, Format);
+
+     Hook^.AddConstant('ISNETMAIL', etBoolean)^.SetBoolean(Format.Style = asNetmail);
 
      varDone^.SetBoolean(smb.Did);
      varArea^.SetNumber(Longint(smb.Area));
@@ -218,6 +223,7 @@ function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; c
      begin
       ccHook[Action]:=New(PccHook, Init(StUpcase(StrPas(ScannerActionNames[Action]))));
 
+      ccHook[Action]^.AddConstant('ISNETMAIL', etBoolean);
       ccHook[Action]^.AddVariable('DID', etBoolean);
       ccHook[Action]^.AddVariable('AREA', etNumber);
       ccHook[Action]^.AddVariable('MSG', etNumber);
