@@ -39,3 +39,38 @@ function GetStorageAddress(number msg; string Name): number
   Result:=stGet(msgst(msg), Name);
  };
 
+// Общая функция копирования мессаги в нетмейл (IMHO, и не только)
+// (с) 2:452/69.25 Александр Корниенко
+// помог 2:5020/12000.42 Александр В. Бо
+function CopyToNetmail(number msg; string AreaTag; boolean CanWait):Boolean
+number mb, Area;
+string rc, FromName, ToName;
+boolean Locked, Waiting;
+{
+  Result:=false;
+  Area:=areaSeek(AreaTag);
+  Waiting:=false;
+  repeat
+    Locked:=areaLock(Area, mb, rc);
+    if not Locked and CanWait then
+    {
+      if not Waiting then
+      {
+        LogWrite('?','Waiting of unlock '+AreaTag);
+        Waiting:=true;
+      };
+      Wait(500);
+    };
+  until (not CanWait) or (CanWait and Locked);
+  if not Locked then
+  {
+      LogWrite('?','Unable to open Netmail ('+AreaTag+'): '+rc);
+      Exit;
+  };
+  if not mbAdd(mb,msg,rc,mfNone) then
+  {
+      LogWrite('R','Unable to add msg ('+AreaTag+'): '+rc);
+      Exit;
+  };
+  Result:=true;
+};
