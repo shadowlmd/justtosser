@@ -497,3 +497,4 @@
  - v1.1.1258-110503 released
 
  * AutoCreator: fixed падения
+ * cc: исправлена работа переменной ScriptsPath
