@@ -4,6 +4,8 @@ interface
 uses
      ccDepend,
 
+     Objects,
+
      Wizard;
 
 const
@@ -12,6 +14,8 @@ const
  dbgCodeExecute         : TDebugger   = (Enabled: False; Prefix: 'ccCodeExecute');
  dbgRecursion           : TDebugger   = (Enabled: False; Prefix: 'ccRecursion');
  dbgAPI                 : TDebugger   = (Enabled: False; Prefix: 'ccAPI');
+
+ ScriptsPath            : PString     = nil;
 
 implementation
 

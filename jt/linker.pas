@@ -1890,7 +1890,7 @@ procedure TJTLinker.ParseSCRIPTSPATH(const Value: String);
  begin
   DisposeStr(Configuration.ScriptsPath);
 
-  Configuration.ScriptsPath:=NewStr(ParseString(Value));
+  Configuration.ScriptsPath:=NewStr(AddBackSlash(ParseString(Value)));
  end;
 
 procedure TJTLinker.ParseNETMAIL(const Value: String);

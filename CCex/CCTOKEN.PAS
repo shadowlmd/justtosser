@@ -104,6 +104,8 @@ const
 
 implementation
 uses
+     PlugAPI,
+
      ccCmn,
      ccAction,
      ccExpr;
@@ -343,7 +345,7 @@ procedure TTokenizer.Tokenize;
 
   if IOResult <> 0 then;
 
-  Assign(F, FName^);
+  Assign(F, GetPString(ScriptsPath) + FName^);
   Reset(F);
 
   if InOutRes <> 0 then
