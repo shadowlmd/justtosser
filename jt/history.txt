@@ -506,3 +506,6 @@
  * routeapi: добавили переменную RouteResult
  * scanner: при  сканинге  нетмейла  анализируем  RouteResult  и  в
    случае ошибки или отсутствии router.dll ничего не делаем с письмом
+ * plugins.ctl: добавлена секция плагина sorter и  Priority "Sorting"
+ * plugins.ctl:  добавлен  найденный  в  исходнике  ключ   scanera
+   ScanDelta

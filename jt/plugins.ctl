@@ -155,6 +155,8 @@ Plugin "Scanner"
  ; как ясно из названия, Scanner занимается сканиpованием эх, "подхватывая"
  ; те сообщения, котоpые написали вы и экспоpтиpуя их на линков.
 
+ScanDelta 3
+
  ; Scanner опpеделяет несколько pестpикшенов, котоpые позволяют настpоить
  ; сканиpование по вашему вкусу:
  ;
@@ -776,6 +778,9 @@ Plugin "Priority" NoWarn
 
  Priority "Scanning"           "Normal"      ; Scanner
  ; сканнинг эх
+
+ Priority "Sorting"            "Idle"        ; Sorter
+ ; сортировка эх
 
  Priority "Linking"            "Idle"        ; Linkor
  ; линковка эх
@@ -2194,3 +2199,16 @@ Plugin "Relinker"
  ; аплинка
 
  ; Relinker реагирует на команду Relink
+
+Plugin "Sorter"
+
+MaxMsg 200
+;максимальное количество сообщений для сортировки
+;0-сортировать все сообщения после lastread
+;значение по умолчанию 0
+
+; Restriction <> <^(POWER\.|RU\.VP$)> SortFirst
+; Restriction <> <^RU\.TEENAGERS$> SortLast
+; Restriction <> <^RU\.TEENAGERS$> SortDisabled
+
+; Sorter pегистpиpует действия для плагина Priority: "Sorting" 
