@@ -332,7 +332,7 @@ begin
 
        SoftPrefixMode:=True;
 
-       ccImport('Wizard.pas', WizardRoot);
+       ccImport('..\tools\Wizard.pas', WizardRoot);
        ccImport('ccSupp.pas', SupportRoot);
        ccImport('PlugSIDE.pas', PlugSideRoot);
        ccImport('PlugUTIL.pas', PlugUtilRoot);

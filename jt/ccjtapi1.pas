@@ -33,6 +33,56 @@ procedure AddJTAPIProtos(const Target: PActions);
 
 implementation
 
+{ linkDestroyLinkArea(const Link, LinkArea: Pointer); }
+
+type
+ PlinkDestroyLinkArea = ^TlinkDestroyLinkArea;
+ TlinkDestroyLinkArea = object(TAction)
+  _Link: PNumberExpression;
+  _LinkArea: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TlinkDestroyLinkArea.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('linkDestroyLinkArea', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _Link:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmComma]);
+
+  _LinkArea:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+function TlinkDestroyLinkArea.Execute(const Data: PExecuteData): TExecuteResult;
+ var
+  __Link: Pointer;
+  __LinkArea: Pointer;
+ begin
+  _Link^.Get(Data, __Link);
+  _LinkArea^.Get(Data, __LinkArea);
+
+  jt.link.DestroyLinkArea(__Link, 
+    __LinkArea);
+
+  Execute:=erOk;
+ end;
+
+destructor TlinkDestroyLinkArea.Done;
+ begin
+  Dispose(_Link, Done);
+  Dispose(_LinkArea, Done);
+
+  inherited Done;
+ end;
+
 { linkCloneLinkArea(const Link, LinkArea: Pointer): Pointer; }
 
 type
@@ -4456,43 +4506,9 @@ destructor TmsgpPutString.Done;
   inherited Done;
  end;
 
-{ msgpGetTextPos(const p: Pointer): Longint; }
-
-type
- PmsgpGetTextPos = ^TmsgpGetTextPos;
- TmsgpGetTextPos = object(TNumberExpression)
-  _p: PNumberExpression;
-
-  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
-  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
-  destructor Done; virtual;
- end;
-
-constructor TmsgpGetTextPos.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+function CreatorLINKDESTROYLINKAREA(const Tokenizer, Actions: Pointer): Pointer;
  begin
-  inherited Init('msgpGetTextPos', Actions);
-
-  Tokenizer^.Next([tmOpenBracket]);
-
-  _p:=Actions^.ParseNumberExpression(Tokenizer, True, []);
-
-  Tokenizer^.Next([tmCloseBracket]);
- end;
-
-procedure TmsgpGetTextPos.Get(const ExecuteData: PExecuteData; var Value);
- var
-  __p: Pointer;
- begin
-  _p^.Get(ExecuteData, __p);
-
-  Longint(Value):=Longint(jt.msg.p.GetTextPos(__p));
- end;
-
-destructor TmsgpGetTextPos.Done;
- begin
-  Dispose(_p, Done);
-
-  inherited Done;
+  CreatorLINKDESTROYLINKAREA:=New(PlinkDestroyLinkArea, Init(Tokenizer, Actions));
  end;
 
 function CreatorLINKCLONELINKAREA(const Tokenizer, Actions: Pointer): Pointer;
@@ -4995,15 +5011,12 @@ function CreatorMSGPPUTSTRING(const Tokenizer, Actions: Pointer): Pointer;
   CreatorMSGPPUTSTRING:=New(PmsgpPutString, Init(Tokenizer, Actions));
  end;
 
-function CreatorMSGPGETTEXTPOS(const Tokenizer, Actions: Pointer): Pointer;
- begin
-  CreatorMSGPGETTEXTPOS:=New(PmsgpGetTextPos, Init(Tokenizer, Actions));
- end;
-
 { AddJTAPIProtos }
 
 procedure AddJTAPIProtos(const Target: PActions);
  begin
+  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('LINKDESTROYLINKAREA',
+    CreatorLINKDESTROYLINKAREA)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('LINKCLONELINKAREA',
     CreatorLINKCLONELINKAREA)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('LINKINDEXOF', CreatorLINKINDEXOF)));
@@ -5141,8 +5154,6 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('MSGPPUTSTRINGPCHAR',
     CreatorMSGPPUTSTRINGPCHAR)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('MSGPPUTSTRING', CreatorMSGPPUTSTRING)));
-  Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('MSGPGETTEXTPOS',
-    CreatorMSGPGETTEXTPOS)));
  end;
 
 end.

@@ -509,3 +509,5 @@
  * plugins.ctl: добавлена секция плагина sorter и  Priority "Sorting"
  * plugins.ctl:  добавлен  найденный  в  исходнике  ключ   scanera
    ScanDelta
+ * api: новая функция coreIsOurName.
+ * carbon.cc: чуть поправлен, что бы использовалась функция coreIsOurName.

@@ -15,7 +15,7 @@ hook taMessageToss
   ToName:=pstos(msgGetToName(msg));
   AreaName:=pstos(msgGetArea(msg));
 
-  if matchre(ToName, '^sergey korowkin$') or
+  if coreIsOurName(ToName) or
      (matchreCS(ToName, '^[Cc]omoderator$') and
       matchreCS(AreaName, '^RU.PASCAL(|\.(CHAINIK|SOURCES))$')) then
    {

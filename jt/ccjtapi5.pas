@@ -33,6 +33,45 @@ procedure AddJTAPIProtos(const Target: PActions);
 
 implementation
 
+{ EmptyDirectory(const Path: String): Boolean; }
+
+type
+ PEmptyDirectory = ^TEmptyDirectory;
+ TEmptyDirectory = object(TBooleanExpression)
+  _Path: PStringExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TEmptyDirectory.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('EmptyDirectory', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _Path:=Actions^.ParseStringExpression(Tokenizer, True);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TEmptyDirectory.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __Path: String;
+ begin
+  _Path^.Get(ExecuteData, __Path);
+
+  Boolean(Value):=Wizard.EmptyDirectory(__Path);
+ end;
+
+destructor TEmptyDirectory.Done;
+ begin
+  Dispose(_Path, Done);
+
+  inherited Done;
+ end;
+
 { EmptyDirectoryEx(const Path: String; const OnlyFiles: Boolean):
    Boolean; }
 
@@ -4855,6 +4894,11 @@ destructor TGetAttributesShortNames.Done;
   inherited Done;
  end;
 
+function CreatorEMPTYDIRECTORY(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorEMPTYDIRECTORY:=New(PEmptyDirectory, Init(Tokenizer, Actions));
+ end;
+
 function CreatorEMPTYDIRECTORYEX(const Tokenizer, Actions: Pointer): Pointer;
  begin
   CreatorEMPTYDIRECTORYEX:=New(PEmptyDirectoryEx, Init(Tokenizer, Actions));
@@ -5329,6 +5373,8 @@ function CreatorGETATTRIBUTESSHORTNAMES(const Tokenizer, Actions: Pointer): Poin
 
 procedure AddJTAPIProtos(const Target: PActions);
  begin
+  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('EMPTYDIRECTORY',
+    CreatorEMPTYDIRECTORY)));
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('EMPTYDIRECTORYEX',
     CreatorEMPTYDIRECTORYEX)));
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('DISTORTFILENAME',

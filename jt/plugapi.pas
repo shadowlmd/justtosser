@@ -5,9 +5,9 @@ unit PlugAPI;
 
  (q) by colombo // [sk], 2001.
 
- // created at 28 May 07:37:33
+ // created at 15 Jun 16:13:08
  // total sections: 33
- // total entries: 444
+ // total entries: 445
  // max entries per section: 55 (JTAPI)
  // fertilizers per section: 64
 }
@@ -57,6 +57,7 @@ type
   SeekFormat: function(const id: Longint; var Index: Longint): Boolean;
   mbi: function(const id: Longint): Pointer;
   GetScriptsPath: function: String;
+  IsOurName: function(AName: String): Boolean;
    );
    2: (Fertilizers: array[1..64] of Pointer);
  end;

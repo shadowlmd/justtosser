@@ -25,6 +25,7 @@ procedure SetupJTAPI;
   jt.core.SeekFormat:=HostAPI.coreSeekFormat;
   jt.core.mbi:=HostAPI.corembi;
   jt.core.GetScriptsPath:=HostAPI.coreGetScriptsPath;
+  jt.core.IsOurName:=HostAPI.coreIsOurName;
 
   jt.linker.v.Create:=HostAPI.linkervCreate;
   jt.linker.v.Destroy:=HostAPI.linkervDestroy;
@@ -478,5 +479,5 @@ procedure SetupJTAPI;
   jt.ReplaceMacros:=HostAPI.ReplaceMacros;
   jt.PrintStrStdErr:=HostAPI.JTAPIPrintStrStdErr;
 
-  { total: 33 sections, 444 entries }
+  { total: 33 sections, 445 entries }
  end;

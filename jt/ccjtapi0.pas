@@ -675,6 +675,45 @@ procedure TcoreGetScriptsPath.Get(const ExecuteData: PExecuteData; var Value);
   String(Value):=jt.core.GetScriptsPath;
  end;
 
+{ coreIsOurName(AName: String): Boolean; }
+
+type
+ PcoreIsOurName = ^TcoreIsOurName;
+ TcoreIsOurName = object(TBooleanExpression)
+  _AName: PStringExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TcoreIsOurName.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('coreIsOurName', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _AName:=Actions^.ParseStringExpression(Tokenizer, True);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TcoreIsOurName.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __AName: String;
+ begin
+  _AName^.Get(ExecuteData, __AName);
+
+  Boolean(Value):=jt.core.IsOurName(__AName);
+ end;
+
+destructor TcoreIsOurName.Done;
+ begin
+  Dispose(_AName, Done);
+
+  inherited Done;
+ end;
+
 { linkervCreate: Pointer; }
 
 type
@@ -4107,56 +4146,6 @@ destructor TlinkOML.Done;
   inherited Done;
  end;
 
-{ linkDestroyLinkArea(const Link, LinkArea: Pointer); }
-
-type
- PlinkDestroyLinkArea = ^TlinkDestroyLinkArea;
- TlinkDestroyLinkArea = object(TAction)
-  _Link: PNumberExpression;
-  _LinkArea: PNumberExpression;
-
-  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
-  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
-  destructor Done; virtual;
- end;
-
-constructor TlinkDestroyLinkArea.Init(const Tokenizer: PTokenizer; const Actions: PActions);
- begin
-  inherited Init('linkDestroyLinkArea', Actions);
-
-  Tokenizer^.Next([tmOpenBracket]);
-
-  _Link:=Actions^.ParseNumberExpression(Tokenizer, True, []);
-
-  Tokenizer^.Next([tmComma]);
-
-  _LinkArea:=Actions^.ParseNumberExpression(Tokenizer, True, []);
-
-  Tokenizer^.Next([tmCloseBracket]);
- end;
-
-function TlinkDestroyLinkArea.Execute(const Data: PExecuteData): TExecuteResult;
- var
-  __Link: Pointer;
-  __LinkArea: Pointer;
- begin
-  _Link^.Get(Data, __Link);
-  _LinkArea^.Get(Data, __LinkArea);
-
-  jt.link.DestroyLinkArea(__Link, 
-    __LinkArea);
-
-  Execute:=erOk;
- end;
-
-destructor TlinkDestroyLinkArea.Done;
- begin
-  Dispose(_Link, Done);
-  Dispose(_LinkArea, Done);
-
-  inherited Done;
- end;
-
 function CreatorCOREGETMAINADDRESS(const Tokenizer, Actions: Pointer): Pointer;
  begin
   CreatorCOREGETMAINADDRESS:=New(PcoreGetMainAddress, Init(Tokenizer, Actions));
@@ -4280,6 +4269,11 @@ function CreatorCOREMBI(const Tokenizer, Actions: Pointer): Pointer;
 function CreatorCOREGETSCRIPTSPATH(const Tokenizer, Actions: Pointer): Pointer;
  begin
   CreatorCOREGETSCRIPTSPATH:=New(PcoreGetScriptsPath, Init('coreGetScriptsPath', Actions));
+ end;
+
+function CreatorCOREISOURNAME(const Tokenizer, Actions: Pointer): Pointer;
+ begin
+  CreatorCOREISOURNAME:=New(PcoreIsOurName, Init(Tokenizer, Actions));
  end;
 
 function CreatorLINKERVCREATE(const Tokenizer, Actions: Pointer): Pointer;
@@ -4657,11 +4651,6 @@ function CreatorLINKOML(const Tokenizer, Actions: Pointer): Pointer;
   CreatorLINKOML:=New(PlinkOML, Init(Tokenizer, Actions));
  end;
 
-function CreatorLINKDESTROYLINKAREA(const Tokenizer, Actions: Pointer): Pointer;
- begin
-  CreatorLINKDESTROYLINKAREA:=New(PlinkDestroyLinkArea, Init(Tokenizer, Actions));
- end;
-
 { AddJTAPIProtos }
 
 procedure AddJTAPIProtos(const Target: PActions);
@@ -4707,6 +4696,8 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('COREMBI', CreatorCOREMBI)));
   Target^.Identifiers^.AddIdentifier(imStringExpressionProto, New(PProtoCreator, Init('COREGETSCRIPTSPATH',
     CreatorCOREGETSCRIPTSPATH)));
+  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('COREISOURNAME',
+    CreatorCOREISOURNAME)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('LINKERVCREATE',
     CreatorLINKERVCREATE)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('LINKERVDESTROY', CreatorLINKERVDESTROY)));
@@ -4835,8 +4826,6 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('LINKSETMAXPACKETSIZE',
     CreatorLINKSETMAXPACKETSIZE)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('LINKOML', CreatorLINKOML)));
-  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('LINKDESTROYLINKAREA',
-    CreatorLINKDESTROYLINKAREA)));
  end;
 
 end.

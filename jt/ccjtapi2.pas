@@ -33,6 +33,45 @@ procedure AddJTAPIProtos(const Target: PActions);
 
 implementation
 
+{ msgpGetTextPos(const p: Pointer): Longint; }
+
+type
+ PmsgpGetTextPos = ^TmsgpGetTextPos;
+ TmsgpGetTextPos = object(TNumberExpression)
+  _p: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TmsgpGetTextPos.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('msgpGetTextPos', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _p:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+procedure TmsgpGetTextPos.Get(const ExecuteData: PExecuteData; var Value);
+ var
+  __p: Pointer;
+ begin
+  _p^.Get(ExecuteData, __p);
+
+  Longint(Value):=Longint(jt.msg.p.GetTextPos(__p));
+ end;
+
+destructor TmsgpGetTextPos.Done;
+ begin
+  Dispose(_p, Done);
+
+  inherited Done;
+ end;
+
 { msgpGetTextSize(const p: Pointer): Longint; }
 
 type
@@ -4718,17 +4757,9 @@ destructor TomGetPlugin.Done;
   inherited Done;
  end;
 
-{ stCreate: Pointer; }
-
-type
- PstCreate = ^TstCreate;
- TstCreate = object(TNumberExpression)
-  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
- end;
-
-procedure TstCreate.Get(const ExecuteData: PExecuteData; var Value);
+function CreatorMSGPGETTEXTPOS(const Tokenizer, Actions: Pointer): Pointer;
  begin
-  Longint(Value):=Longint(jt.st.Create);
+  CreatorMSGPGETTEXTPOS:=New(PmsgpGetTextPos, Init(Tokenizer, Actions));
  end;
 
 function CreatorMSGPGETTEXTSIZE(const Tokenizer, Actions: Pointer): Pointer;
@@ -5231,15 +5262,12 @@ function CreatorOMGETPLUGIN(const Tokenizer, Actions: Pointer): Pointer;
   CreatorOMGETPLUGIN:=New(PomGetPlugin, Init(Tokenizer, Actions));
  end;
 
-function CreatorSTCREATE(const Tokenizer, Actions: Pointer): Pointer;
- begin
-  CreatorSTCREATE:=New(PstCreate, Init('stCreate', Actions));
- end;
-
 { AddJTAPIProtos }
 
 procedure AddJTAPIProtos(const Target: PActions);
  begin
+  Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('MSGPGETTEXTPOS',
+    CreatorMSGPGETTEXTPOS)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('MSGPGETTEXTSIZE',
     CreatorMSGPGETTEXTSIZE)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('MSGPSETTEXTPOS', CreatorMSGPSETTEXTPOS)));
@@ -5375,7 +5403,6 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('OMCOUNT', CreatorOMCOUNT)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('OMAT', CreatorOMAT)));
   Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('OMGETPLUGIN', CreatorOMGETPLUGIN)));
-  Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('STCREATE', CreatorSTCREATE)));
  end;
 
 end.

@@ -76,6 +76,7 @@ type
   procedure GetMainAddress(var A: TAddress);
   procedure GetMainSysop(var S: String);
   function IsOurAddress(var AAddress: TAddress): Boolean;
+  function IsOurName(AName: String): Boolean;
   function GetOrigin: String;
   function GetTearline: String;
  private
@@ -274,6 +275,15 @@ function TConfiguration.GetTearline: String;
    GetTearline:=DefaultTearline
   else
    GetTearline:=GetPString(Tearlines^.At(Random(Tearlines^.Count)));
+ end;
+
+function TConfiguration.IsOurName(AName: String): Boolean;
+ function DoCheck(const AAName:PString): Boolean;
+  begin
+   DoCheck:=AName=AAName^;
+  end;
+ begin
+  IsOurName:=Sysop^.FirstThat(@DoCheck) <> nil;
  end;
 
 end.

@@ -58,6 +58,7 @@ function coreAtFormat(const Index: Longint; var id: Longint; var FullName, Short
 function coreSeekFormat(const id: Longint; var Index: Longint): Boolean; export;
 function corembi(const id: Longint): Pointer; export;
 function coreGetScriptsPath: String; export;
+function coreIsOurName(AName: String): Boolean; export;
 
 { JTAPI.linker.v }
 
@@ -906,6 +907,11 @@ function corembi(const id: Longint): Pointer;
 function coreGetScriptsPath: String;
  begin
   coreGetScriptsPath:=GetPString(Configuration.ScriptsPath);
+ end;
+
+function coreIsOurName(AName: String): Boolean;
+ begin
+  coreIsOurName:=Configuration.IsOurName(AName);
  end;
 
 { JTAPI.linker.v }

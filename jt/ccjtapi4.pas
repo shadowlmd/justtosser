@@ -33,6 +33,47 @@ procedure AddJTAPIProtos(const Target: PActions);
 
 implementation
 
+{ DestroyRegExp(const RegExp: Pointer); }
+
+type
+ PDestroyRegExp = ^TDestroyRegExp;
+ TDestroyRegExp = object(TAction)
+  _RegExp: PNumberExpression;
+
+  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
+  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
+  destructor Done; virtual;
+ end;
+
+constructor TDestroyRegExp.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+ begin
+  inherited Init('DestroyRegExp', Actions);
+
+  Tokenizer^.Next([tmOpenBracket]);
+
+  _RegExp:=Actions^.ParseNumberExpression(Tokenizer, True, []);
+
+  Tokenizer^.Next([tmCloseBracket]);
+ end;
+
+function TDestroyRegExp.Execute(const Data: PExecuteData): TExecuteResult;
+ var
+  __RegExp: Pointer;
+ begin
+  _RegExp^.Get(Data, __RegExp);
+
+  jt.DestroyRegExp(__RegExp);
+
+  Execute:=erOk;
+ end;
+
+destructor TDestroyRegExp.Done;
+ begin
+  Dispose(_RegExp, Done);
+
+  inherited Done;
+ end;
+
 { AddressMatchRegExp(const RegExp: Pointer; const Address: PAddress):
    Boolean; }
 
@@ -4233,43 +4274,9 @@ destructor TRenameFileEx.Done;
   inherited Done;
  end;
 
-{ EmptyDirectory(const Path: String): Boolean; }
-
-type
- PEmptyDirectory = ^TEmptyDirectory;
- TEmptyDirectory = object(TBooleanExpression)
-  _Path: PStringExpression;
-
-  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
-  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
-  destructor Done; virtual;
- end;
-
-constructor TEmptyDirectory.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+function CreatorDESTROYREGEXP(const Tokenizer, Actions: Pointer): Pointer;
  begin
-  inherited Init('EmptyDirectory', Actions);
-
-  Tokenizer^.Next([tmOpenBracket]);
-
-  _Path:=Actions^.ParseStringExpression(Tokenizer, True);
-
-  Tokenizer^.Next([tmCloseBracket]);
- end;
-
-procedure TEmptyDirectory.Get(const ExecuteData: PExecuteData; var Value);
- var
-  __Path: String;
- begin
-  _Path^.Get(ExecuteData, __Path);
-
-  Boolean(Value):=Wizard.EmptyDirectory(__Path);
- end;
-
-destructor TEmptyDirectory.Done;
- begin
-  Dispose(_Path, Done);
-
-  inherited Done;
+  CreatorDESTROYREGEXP:=New(PDestroyRegExp, Init(Tokenizer, Actions));
  end;
 
 function CreatorADDRESSMATCHREGEXP(const Tokenizer, Actions: Pointer): Pointer;
@@ -4772,15 +4779,11 @@ function CreatorRENAMEFILEEX(const Tokenizer, Actions: Pointer): Pointer;
   CreatorRENAMEFILEEX:=New(PRenameFileEx, Init(Tokenizer, Actions));
  end;
 
-function CreatorEMPTYDIRECTORY(const Tokenizer, Actions: Pointer): Pointer;
- begin
-  CreatorEMPTYDIRECTORY:=New(PEmptyDirectory, Init(Tokenizer, Actions));
- end;
-
 { AddJTAPIProtos }
 
 procedure AddJTAPIProtos(const Target: PActions);
  begin
+  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('DESTROYREGEXP', CreatorDESTROYREGEXP)));
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('ADDRESSMATCHREGEXP',
     CreatorADDRESSMATCHREGEXP)));
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('AREAMATCHREGEXP',
@@ -4894,8 +4897,6 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('TOUCHFILE', CreatorTOUCHFILE)));
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('RENAMEFILE', CreatorRENAMEFILE)));
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('RENAMEFILEEX', CreatorRENAMEFILEEX)));
-  Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('EMPTYDIRECTORY',
-    CreatorEMPTYDIRECTORY)));
  end;
 
 end.

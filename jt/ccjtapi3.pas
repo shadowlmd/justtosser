@@ -33,6 +33,19 @@ procedure AddJTAPIProtos(const Target: PActions);
 
 implementation
 
+{ stCreate: Pointer; }
+
+type
+ PstCreate = ^TstCreate;
+ TstCreate = object(TNumberExpression)
+  procedure Get(const ExecuteData: PExecuteData; var Value); virtual;
+ end;
+
+procedure TstCreate.Get(const ExecuteData: PExecuteData; var Value);
+ begin
+  Longint(Value):=Longint(jt.st.Create);
+ end;
+
 { stDestroy(const st: Pointer); }
 
 type
@@ -4481,45 +4494,9 @@ destructor TCompileRegExp.Done;
   inherited Done;
  end;
 
-{ DestroyRegExp(const RegExp: Pointer); }
-
-type
- PDestroyRegExp = ^TDestroyRegExp;
- TDestroyRegExp = object(TAction)
-  _RegExp: PNumberExpression;
-
-  constructor Init(const Tokenizer: PTokenizer; const Actions: PActions);
-  function Execute(const Data: PExecuteData): TExecuteResult; virtual;
-  destructor Done; virtual;
- end;
-
-constructor TDestroyRegExp.Init(const Tokenizer: PTokenizer; const Actions: PActions);
+function CreatorSTCREATE(const Tokenizer, Actions: Pointer): Pointer;
  begin
-  inherited Init('DestroyRegExp', Actions);
-
-  Tokenizer^.Next([tmOpenBracket]);
-
-  _RegExp:=Actions^.ParseNumberExpression(Tokenizer, True, []);
-
-  Tokenizer^.Next([tmCloseBracket]);
- end;
-
-function TDestroyRegExp.Execute(const Data: PExecuteData): TExecuteResult;
- var
-  __RegExp: Pointer;
- begin
-  _RegExp^.Get(Data, __RegExp);
-
-  jt.DestroyRegExp(__RegExp);
-
-  Execute:=erOk;
- end;
-
-destructor TDestroyRegExp.Done;
- begin
-  Dispose(_RegExp, Done);
-
-  inherited Done;
+  CreatorSTCREATE:=New(PstCreate, Init('stCreate', Actions));
  end;
 
 function CreatorSTDESTROY(const Tokenizer, Actions: Pointer): Pointer;
@@ -5022,15 +4999,11 @@ function CreatorCOMPILEREGEXP(const Tokenizer, Actions: Pointer): Pointer;
   CreatorCOMPILEREGEXP:=New(PCompileRegExp, Init(Tokenizer, Actions));
  end;
 
-function CreatorDESTROYREGEXP(const Tokenizer, Actions: Pointer): Pointer;
- begin
-  CreatorDESTROYREGEXP:=New(PDestroyRegExp, Init(Tokenizer, Actions));
- end;
-
 { AddJTAPIProtos }
 
 procedure AddJTAPIProtos(const Target: PActions);
  begin
+  Target^.Identifiers^.AddIdentifier(imNumberExpressionProto, New(PProtoCreator, Init('STCREATE', CreatorSTCREATE)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('STDESTROY', CreatorSTDESTROY)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('STADD', CreatorSTADD)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('STREMOVE', CreatorSTREMOVE)));
@@ -5155,7 +5128,6 @@ procedure AddJTAPIProtos(const Target: PActions);
   Target^.Identifiers^.AddIdentifier(imBooleanExpressionProto, New(PProtoCreator, Init('COMPAREADDRESSMASK',
     CreatorCOMPAREADDRESSMASK)));
   Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('COMPILEREGEXP', CreatorCOMPILEREGEXP)));
-  Target^.Identifiers^.AddIdentifier(imActionProto, New(PProtoCreator, Init('DESTROYREGEXP', CreatorDESTROYREGEXP)));
  end;
 
 end.
