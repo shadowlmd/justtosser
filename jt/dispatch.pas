@@ -22,6 +22,7 @@ const
 
 procedure PreparseCommandline;
 procedure ParseCommandline;
+procedure SetfnBase(Base: String);
 
 implementation
 uses
@@ -75,8 +76,6 @@ procedure SetfnJT(const FName: String);
 
 procedure SetfnBase(Base: String);
  begin
-  if JTBase = DefaultJTBase then
-   begin
     Base:=AddBackSlash(FExpand(Base));
 
     JTBase:=Base;
@@ -84,7 +83,6 @@ procedure SetfnBase(Base: String);
     SetfnAreas(Base + JustFileName(fnAreas));
     SetfnLinks(Base + JustFileName(fnLinks));
     SetfnJT(Base + JustFileName(fnJT));
-   end;
  end;
 
 { cmdlineLoadSwitchesFrom }

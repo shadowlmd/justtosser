@@ -24,6 +24,8 @@ uses
      Windows,
      {$ENDIF}
 
+     Dos,
+
      Drivers,
 
      Cfg,
@@ -62,6 +64,7 @@ uses
 
 var
  RC: Word;
+ cfg_path:string;
  {$IFDEF VIRTUALPASCAL}
  Total, TotalFree, TotalUsed, BlocksFree, BlocksUsed: Longint;
  {$ENDIF}
@@ -115,6 +118,12 @@ begin
  {$ENDIF}
 
  InitErrorHandler;
+
+ if GetEnv('JTCFG') <> '' then
+ begin
+   cfg_path:=AddBackSlash(FExpand(GetEnv('JTCFG')));
+   SetfnBase(cfg_path);
+ end;
 
  PreparseCommandline;
 
