@@ -82,6 +82,9 @@ procedure PluginShutdown; export;
 procedure PluginHandleCommand(const Command, Param: Longint); export;
  const
   FirstTime: Boolean = True;
+  TotalBeforePack: Longint=0;
+  TotalAfterPack: Longint=0;
+
  function PerformPack(const Area: PAreaListItem): Boolean; far;
   var
    Format: TAreaFormat;
@@ -111,7 +114,8 @@ procedure PluginHandleCommand(const Command, Param: Longint); export;
       if BeforePack <> AfterPack then
        jt.LogWrite('P', jt.area.GetName(Area^.Area)^ + ': ' + jt.Percent(BeforePack - AfterPack, BeforePack) +
         ' packed (' + Size2KB(BeforePack) + ' -> ' + Size2KB(AfterPack) + ')');
-
+      inc(TotalAfterPack, AfterPack);
+      inc(TotalBeforePack, BeforePack);
       PerformPack:=jt.Cancelled;
      end
     else
@@ -135,6 +139,10 @@ procedure PluginHandleCommand(const Command, Param: Longint); export;
       jt.PushTitle;
 
       PackAreas^.FirstThat(@PerformPack);
+
+      if TotalBeforePack <> TotalAfterPack then
+       jt.LogWrite('P', 'Total: ' + jt.Percent(TotalBeforePack - TotalAfterPack, TotalBeforePack) +
+        ' packed (' + Size2KB(TotalBeforePack) + ' -> ' + Size2KB(TotalAfterPack) + ')');
 
       jt.PopTitle;
      end;
