@@ -192,6 +192,14 @@ function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; c
 
     with ccafPostReply^ do
      AddVariable('MSG', etNumber);
+
+    ccafSubscribe:=New(PccHook, Init('AFSUBSCRIBE'));
+
+    with ccafSubscribe^ do
+    begin
+     AddConstant('LINK', etNumber);
+     AddConstant('AREA', etNumber);
+    end;
    end;
  end;
 
@@ -224,6 +232,7 @@ procedure PluginShutdown; export;
     Dispose(ccafPostReply, Done);
     Dispose(ccafProcessLine, Done);
     Dispose(ccafBeforeProcess, Done);
+    Dispose(ccafSubscribe, Done);
    end;
 
   DisposeTosserCallbacks;
