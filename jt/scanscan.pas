@@ -12,6 +12,7 @@ uses
 
      ScanAPI,
      ScanCmn,
+     routerAPI,
 
      mbAPI,
 
@@ -209,6 +210,12 @@ destructor TScanner.Done;
 
   jt.area.Unlock(Area, mb);
 
+  if KillInExportList then
+    jt.list.Remove(jt.list.ExportList, AreaName);
+
+  if AddToImportList then
+    jt.list.Add(jt.list.ImportList, AreaName);
+
   inherited Done;
  end;
 
@@ -282,12 +289,6 @@ procedure TScanner.ProcessMessage(const msg: Pointer; var Skip: Boolean);
         end
       else
        Skip:=True;
-
-      if KillInExportList then
-       jt.list.Remove(jt.list.ExportList, AreaName);
-
-      if AddToImportList then
-       jt.list.Add(jt.list.ImportList, AreaName);
      end
     else
      Skip:=True;
@@ -307,90 +308,103 @@ procedure TScanner.ExportMessage(const Amsg: Pointer; var Did: Boolean);
  begin
   { // area }
 
-  jt.msg.SetArea(Amsg, AreaName);
-
-  jt.st.Add(jt.msg.st(Amsg), 'Source', Pointer(tsLocalInbound), nil);
-
-  { // do my whistle, bitch! }
-
-  Block.Area:=Area;
-  Block.msg:=Amsg;
-  Block.Did:=False;
-
-  Callbacks[saMessageScanMaster]^.ChainedPointer(scMessageScanMaster, @Block, False);
-
-  { // were ended? }
-
-  if Block.Did then
-   Exit;
-
-  msg:=jt.msg.Clone(Amsg, mcfCloneAll);
-
-  { // attributes }
-
-  jt.msg.SetAttributes(msg, jt.msg.GetAttributes(msg) and not (maSent or maScanned or maLocal));
-
-  { // general hook }
-
-  Block.Area:=Area;
-  Block.msg:=msg;
-  Block.Did:=False;
-
-  Callbacks[saMessageScanGeneral]^.ChainedPointer(scMessageScanGeneral, @Block, False);
-
-  if Block.Area <> nil then
-   begin
-    { // tid & fromaddress }
-
-    msgp:=jt.msg.CreateParser(msg, False);
-
-    jt.msg.p.SetKludge(msgp, #1'TID:', #1'TID: ' + jt.core.GetTID);
-
-    ClearAddress(FromAddress);
-
-    jt.msg.p.GetFromAddress(msgp, FromAddress);
-
-    if (not FixMSGID) and IsCleanAddress(FromAddress) then
+  if Area = jt.Area.SeekNetmail then
+  begin
+     if routeAvailable then
      begin
-      jt.Report('Failed to scan msg ' + Long2Str(No) + ' in ' + AreaName + ': unable to get valid fromaddress', True);
-
-      Inc(Errors);
-
-      Did:=False;
+        Route(Amsg);
+        Did:=true;
      end
-    else
-     begin
-      if IsCleanAddress(FromAddress) then
-       begin
-        jt.area.GetAka(Area, FromAddress);
-
-        jt.msg.p.SetFromAddress(msgp, FromAddress, True);
-       end;
-
-      jt.msg.ti.PickupTechInfo(msg);
-
-      jt.msg.ti.DoTechInfo(nil, Area, msg, @FromAddress);
-
-      if (Callbacks[saMessageScanFirst]^.ChainedPointer(scMessageScanFirst, @Block, False) = nil) and
-         (Callbacks[saMessageScan]^.ChainedPointer(scMessageScan, @Block, False) = nil) and
-         (Callbacks[saMessageScanLast]^.ChainedPointer(scMessageScanLast, @Block, False) = nil) then
-       begin
-        jt.msg.ti.DropTechInfo(msg);
-
-        jt.tossscan.TossMessageToLinks(msg, Area, nil);
-
-        Did:=True;
-       end
-      else
-       Did:=Block.Did;
-     end;
-
-    jt.msg.DestroyParser(msgp);
-   end
+     else
+        jt.LogWrite('!', 'router.dll not loaded');
+  end
   else
-   Did:=Block.Did;
+  begin
+    jt.msg.SetArea(Amsg, AreaName);
 
-  jt.msg.Destroy(msg);
+    jt.st.Add(jt.msg.st(Amsg), 'Source', Pointer(tsLocalInbound), nil);
+
+    { // do my whistle, bitch! }
+
+    Block.Area:=Area;
+    Block.msg:=Amsg;
+    Block.Did:=False;
+
+    Callbacks[saMessageScanMaster]^.ChainedPointer(scMessageScanMaster, @Block, False);
+
+    { // were ended? }
+
+    if Block.Did then
+    Exit;
+
+    msg:=jt.msg.Clone(Amsg, mcfCloneAll);
+
+    { // attributes }
+
+    jt.msg.SetAttributes(msg, jt.msg.GetAttributes(msg) and not (maSent or maScanned or maLocal));
+
+    { // general hook }
+
+    Block.Area:=Area;
+    Block.msg:=msg;
+    Block.Did:=False;
+
+    Callbacks[saMessageScanGeneral]^.ChainedPointer(scMessageScanGeneral, @Block, False);
+
+    if Block.Area <> nil then
+    begin
+        { // tid & fromaddress }
+
+        msgp:=jt.msg.CreateParser(msg, False);
+
+        jt.msg.p.SetKludge(msgp, #1'TID:', #1'TID: ' + jt.core.GetTID);
+
+        ClearAddress(FromAddress);
+
+        jt.msg.p.GetFromAddress(msgp, FromAddress);
+
+        if (not FixMSGID) and IsCleanAddress(FromAddress) then
+        begin
+        jt.Report('Failed to scan msg ' + Long2Str(No) + ' in ' + AreaName + ': unable to get valid fromaddress', True);
+
+        Inc(Errors);
+
+        Did:=False;
+        end
+        else
+        begin
+        if IsCleanAddress(FromAddress) then
+        begin
+            jt.area.GetAka(Area, FromAddress);
+
+            jt.msg.p.SetFromAddress(msgp, FromAddress, True);
+        end;
+
+        jt.msg.ti.PickupTechInfo(msg);
+
+        jt.msg.ti.DoTechInfo(nil, Area, msg, @FromAddress);
+
+        if (Callbacks[saMessageScanFirst]^.ChainedPointer(scMessageScanFirst, @Block, False) = nil) and
+            (Callbacks[saMessageScan]^.ChainedPointer(scMessageScan, @Block, False) = nil) and
+            (Callbacks[saMessageScanLast]^.ChainedPointer(scMessageScanLast, @Block, False) = nil) then
+        begin
+            jt.msg.ti.DropTechInfo(msg);
+
+            jt.tossscan.TossMessageToLinks(msg, Area, nil);
+
+            Did:=True;
+        end
+        else
+        Did:=Block.Did;
+        end;
+
+        jt.msg.DestroyParser(msgp);
+    end
+    else
+       Did:=Block.Did;
+
+    jt.msg.Destroy(msg);
+    end;
  end;
 
 function TScanner.CheckAttributes(const Attributes: Longint): Boolean;
