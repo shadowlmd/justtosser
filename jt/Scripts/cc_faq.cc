@@ -208,3 +208,28 @@
 //  Logwrite('s', 'Founded ' + Long2Str(Count) + ' text files');
 // };
 
+//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//
+// как удалить левонетовские синбаи, при тоссинге линку из фидо (организация
+// зонгейта)
+//hook taMessageTossToLink
+// number Address, seenby, I, ti, Net, Node;
+// {
+//  Address:=NewAddressEx(0, 0, 0, 0);
+//  linkGetAddress(Link, Address);
+//
+//  if matchre(AddressToStrEx(Address), '^2:5020/(1|2|3|4)(.0|$)') then
+//   {
+//    msgtiPickupTechInfo(msg);
+//    seenby:=stGet(msgst(msg), 'Seenby');
+//    I:=0;
+//    while I < msgtiseenbyCount(seenby) do
+//     {
+//      UnpackTechInfo(msgtiseenbyAt(seenby, I), Net, Node);
+//
+//      if (Net = 13) and (Node = 1) then msgtiseenbyFree(seenby, I) else
+//      Inc(I);
+//     };
+//    msgtiDropTechInfo(msg);
+//   };
+//  DestroyAddress(Address);
+// };
