@@ -68,6 +68,7 @@ const
  ccStartupHook          : PccHook               = nil;
  ccHelpHook             : PccHook               = nil;
 
+ ScriptsPath            : string                 ='';
 const
  AutoExecFName                                  = 'autoexec.cc';
 
@@ -423,9 +424,7 @@ function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; c
 
   ccHelpHook:=New(PccHook, Init('CCHELP'));
 
-  ScriptsPath:=NewStr(jt.core.GetScriptsPath);
-
-  if ExistFile(GetPString(ScriptsPath) + AutoExecFName) then
+  if ExistFile(ScriptsPath + AutoExecFName) then
    begin
     CommandLine:=ccScriptsRoot^.Identifiers^.AddIdentifier(imExtendedProto, New(PCommandLineProto, Init('COMMANDLINE')));
     CommandLineLoad:=ccScriptsRoot^.Identifiers^.AddIdentifier(imExtendedProto, New(PCommandLineLoadProto,
@@ -433,7 +432,7 @@ function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; c
 
     ccStartupHook:=New(PccHook, Init('CCSTARTUP'));
 
-    CompileScript(GetPString(ScriptsPath) + AutoExecFName);
+    CompileScript(ScriptsPath + AutoExecFName);
 
     ccScriptsRoot^.Identifiers^.Free(CommandLineLoad);
     ccScriptsRoot^.Identifiers^.Free(CommandLine);
@@ -447,9 +446,11 @@ function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; c
 procedure PluginStartup; export;
  procedure Perform(const FName: PString); far;
   begin
-   CompileScript(GetPString(ScriptsPath) + FName^);
+   CompileScript(ScriptsPath + FName^);
   end;
  begin
+  ScriptsPath:=jt.core.GetScriptsPath;
+
   ccScriptsFirst^.ForEach(@Perform);
   ccScriptsLast^.ForEach(@Perform);
  end;

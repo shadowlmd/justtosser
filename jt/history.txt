@@ -498,3 +498,11 @@
 
  * AutoCreator: fixed падения
  * cc: исправлена работа переменной ScriptsPath
+ * cc:  забыли  тут  упомянуть,  что  ScriptDir  переименовали   в
+   ScriptsPath и перенесли в jt.ctl
+ * cc: что-то намудрили с ScriptsPath и нифига не компилилось.
+ * sorter: был кем-то злостно покорежен :(
+ * router: больше не требуем cc.dll
+ * routeapi: добавили переменную RouteResult
+ * scanner: при  сканинге  нетмейла  анализируем  RouteResult  и  в
+   случае ошибки или отсутствии router.dll ничего не делаем с письмом

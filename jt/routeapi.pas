@@ -13,7 +13,14 @@ const
  cmdRoute            : Longint       = $00200000;
 
 function routeAvailable: Boolean;
-procedure Route(msg:Pointer);
+
+type TRouteBlock=record
+  msg:pointer;
+  RouteResult:integer;
+ end;
+     PRouterBlock=^TRouteBlock;
+
+procedure Route(Block:PRouterBlock);
 
 implementation
 
@@ -26,7 +33,7 @@ function routeAvailable: Boolean;
 
 { acrPrepareAreaFormat }
 
-procedure Route(msg:Pointer);
+procedure Route(Block:PRouterBlock);
  var
   Plugin: Pointer;
   PluginHandleCommand: TPluginHandleCommand;
@@ -39,8 +46,7 @@ procedure Route(msg:Pointer);
    begin
     jt.plugs.GetPluginHandleCommand(Plugin, PluginHandleCommand);
 
-    PluginHandleCommand(cmdRoute, Longint(msg));
+    PluginHandleCommand(cmdRoute, Longint(Block));
    end;
  end;
-
 end.

@@ -16,23 +16,24 @@ uses
 const
  SorterName                            = 'Sorter';
  SorterVersion                         = 1;
- SorterPlugin           : Pointer      = nil;
- SortDisable            : Pointer      = nil;
- SortFirst              : Pointer      = nil;
- SortLast               : Pointer      = nil;
- SortPerform            : Longint      = $00100000;
- SortFirstTime          : Boolean      = True;
- SortAreas              : PAreaList    = nil;
-
- Timeout                               = 100;
- MaxMsg                 : Longint      = 0;
+ SorterPlugin          : Pointer       = nil;
+ SortDisable            : Pointer       = nil;
+ SortFirst            : Pointer       = nil;
+ SortLast            : Pointer       = nil;
+ SortPerform            : Longint       = $00100000;
+ SortFirstTime:Boolean=True;
+ SortAreas              : PAreaList = nil;
+ Timeout = 100;
+ MaxMsg:Longint = 0;
 
 type
- PList=^TList;
- TList = record
-  Previos, Next: PList;
-  Index, Time, OldIndex: Longint;
- end;
+
+ Plist=^List;
+ List=record
+        Prev, Next:PList;
+        Index, Time, OldIndex:Longint;
+      end;
+
 
  TSorterStatus = (ssReading, ssSorting, ssWriting);
 
@@ -44,101 +45,93 @@ type
   mb: Pointer;
   LastRead, Count, TotalNo, Current, Total, Errors: Longint;
 //  mbi: PMessageBaseInterface;
-  MList: PList; //начало списка в памяти
+  Mlist:PList; //начало списка в памяти
 
   constructor Init(const AArea: Pointer; const ACurrent, ATotal: Longint);
   procedure Sort;
-  procedure KillItem(const EList: PList);
+  procedure delelem(Elist:Plist);
   procedure SortList;
-  procedure Status(const SorterStatus: TSorterStatus; const S: String);
+  procedure Status(const SorterStatus: TSorterStatus; pc:string);
   destructor Done; virtual;
  end;
 
 { TSorter }
 
 constructor TSorter.Init(const AArea: Pointer; const ACurrent, ATotal: Longint);
- var
-  rc: String;
- begin
-  inherited Init;
+var rc: String;
+begin
+   inherited Init;
 
-  MList:=nil;
+   MList:=nil;
 
-  Area:=AArea;//указатель на очередную арию
+   Area:=AArea;//указатель на очередную арию
 
-  Current:=ACurrent;
-  Total:=ATotal;
+   Current:=ACurrent;
+   Total:=ATotal;
 
-  GetPStringEx(jt.area.GetName(Area), AreaName);
+   GetPStringEx(jt.area.GetName(Area), AreaName);
 
 //   mbi:=jt.area.mbi(Area);
 
-  if not jt.area.Lock(Area, mb, rc) then
+   if not jt.area.Lock(Area, mb, rc) then
    begin
-    jt.LogWrite('?', 'Unable to open ' + AreaName + ': ' + rc);
-
-    Fail;
+      jt.LogWrite('?', 'Unable to open ' + AreaName + ': ' + rc);
+      Fail;
    end;
 
-  if not jt.mb.Lock(mb) then
+   if not jt.mb.Lock(mb) then
    begin
-    jt.LogWrite('?', 'Unable to lock ' + AreaName + ' for sorting');
-    jt.area.Unlock(Area, mb);
-
-    Fail;
+      jt.LogWrite('?', 'Unable to lock ' + AreaName + ' for sorting');
+      jt.area.Unlock(Area, mb);
+      Fail;
    end;
- end;
+end;
 
-procedure TSorter.delelem(const Elist: PList);
- begin
-  if Elist <> nil then
-   if Elist^.prev = nil then
-    begin
-     //удаление пеРвого элемента
-     Mlist:=Elist^.next;
-
-     if Mlist <> nil then
-      Mlist^.prev:=nil;
-
-     Dispose(Elist);
-    end else
-   if Elist^.next = nil then
-    begin
-     //удаление последнего элемента
-     Elist^.prev^.next:=nil;
-     Dispose(Elist);
-    end else
-    begin
-     //удаление элемента из сеРедины
-     Elist^.prev^.next:=Elist^.next;
-     Elist^.next^.prev:=Elist^.prev;
-
-     Dispose(Elist);
-    end;
- end;
+procedure TSorter.delelem(Elist:Plist);
+begin
+   if Elist<>nil then
+      if Elist^.prev=nil then
+      begin
+         //удаление пеРвого элемента
+         Mlist:=Elist^.next;
+         if Mlist<>nil then
+            Mlist^.prev:=nil;
+         dispose(Elist);
+      end
+      else
+         if Elist^.next=nil then
+         begin
+            //удаление последнего элемента
+            Elist^.prev^.next:=nil;
+            dispose(Elist);
+         end
+         else
+         begin
+            //удаление элемента из сеРедины
+            Elist^.prev^.next:=Elist^.next;
+            Elist^.next^.prev:=Elist^.prev;
+            dispose(Elist);
+         end;
+end;
 
 procedure TSorter.SortList;
-var
- t: List;
- I, Timer: longint;
- TempList1, TempList2: PList;//вспомогательные пеРЕменные
+var t:List;
+    i, Timer:longint;
+    TempList1, TempList2 :Plist;//вспомогательные пеРЕменные
 begin
-   TempList1:=MList;
-   I:=0;
-
-   while TempList1 <> nil do
-    begin
-     if Clock - Timer > Timeout then
-      begin
-       if jt.Cancelled then
-        Break;
-
-       Status(ssSorting, jt.Percent(i, count));
-       Timer:=Clock;
-      end;
-
-     TempList2:=TempList1;
-     t:=TempList1^;
+   TempList1:=Mlist;
+   i:=0;
+   while TempList1<>nil do
+   begin
+      if Clock - Timer > Timeout then
+         begin
+            if jt.Cancelled then
+               Break;
+            Status(ssSorting, jt.Percent(i, count));
+            Timer:=Clock;
+         end;
+      TempList2:=TempList1;
+      t:=TempList1^;
       while (TempList2^.prev<>nil) and (TempList2^.Prev^.Time>t.Time) do
       begin
          TempList2^.Index:=TempList2^.Prev.Index;
@@ -189,10 +182,9 @@ begin
    else
       First:=LastRead+1;
 
-
    if count>1 then
    begin
-    for i:=LastRead+1 to TotalNo-1 do
+    for i:=First to TotalNo-1 do
     begin
         if Clock - Timer > Timeout then
         begin
@@ -218,7 +210,7 @@ begin
             TempList1^.Time:=sec;
             TempList1^.Next:=nil;
 
-            if i=LastRead+1 then
+            if i=First then
             begin//создание певого элемента
                 TempList1^.Prev:=nil;
                 Mlist:=TempList1;
@@ -360,123 +352,128 @@ begin
    end;
 end;
 
+
 { PluginSetup }
 
 function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; const Plugin: Pointer): Boolean; export;
- var
-  ProhibitFormats: PNumbers;
- begin
-  SetupAPI(JTAPI);
+var ProhibitFormats: PNumbers;
+begin
+   SetupAPI(JTAPI);
 
-  SetupPlugInfo(PlugInfo, SorterName, SorterVersion);
+   SetupPlugInfo(PlugInfo, SorterName, SorterVersion);
 
-  SorterPlugin:=Plugin;
+   SorterPlugin:=Plugin;
 
-  SortDisable:=jt.rests.Add('SortDisable', rsMinus);
-  SortFirst:=jt.rests.Add('SortFirst', rsMinus);
-  SortLast:=jt.rests.Add('SortLast', rsMinus);
+   SortDisable:=jt.rests.Add('SortDisable', rsMinus);
+   SortFirst:=jt.rests.Add('SortFirst', rsMinus);
+   SortLast:=jt.rests.Add('SortLast', rsMinus);
 
-  ProhibitFormats:=New(PNumbers, Init($2, $2));
-  ProhibitFormats^.Add(afPassthrough);
+   ProhibitFormats:=New(PNumbers, Init($2, $2));
+   ProhibitFormats^.Add(afPassthrough);
 
-  SortAreas:=New(PAreaList, Init(SortFirst, SortLast, SortDisable, ProhibitFormats, 0));
+   SortAreas:=New(PAreaList, Init(SortFirst, SortLast, SortDisable, ProhibitFormats, 0));
 
-  RegisterPriorityAction('sorting');
+   RegisterPriorityAction('sorting');
 
-  PluginSetup:=True;
- end;
+   PluginSetup:=True;
+end;
 
 { PluginStartup }
 
 procedure PluginStartup; export;
- begin
-  if SortAreas^.HaveSense then
-   jt.EnqueueCommand(SorterPlugin, SortPerform, 0, cwAfterToss);
- end;
+begin
+   if SortAreas^.HaveSense then
+      jt.EnqueueCommand(SorterPlugin, SortPerform, 0, cwAfterToss);
+end;
 
 { PluginShutdown }
 
 procedure PluginShutdown; export;
- begin
-  Dispose(SortAreas, Done);
- end;
+begin
+   Dispose(SortAreas, Done);
+end;
 
 { PluginHandleCommand }
 
 procedure PluginHandleCommand(const Command, Param: Longint); export;
- function PerformSort(const Area: PAreaListItem): Boolean; far;
-  var
-   st: Pointer;
-  begin
-   if jt.Cancelled then PerformSort:=True else
-    begin
-     SortArea(Area^.Area, SortAreas^.IndexOf(Area), SortAreas^.Count);
-
-     PerformSort:=jt.Cancelled;
-    end;
-  end;
- begin
-  if Command = SortPerform then
+   function PerformSort(const Area: PAreaListItem): Boolean; far;
+   var st: Pointer;
    begin
-    if SortAreas^.Full then
-     SortAreas^.AddList(jt.list.ImportList, SortAreas^.FullFlags);
+      if jt.Cancelled then
+         PerformSort:=True
+      else
+      begin
+         SortArea(Area^.Area, SortAreas^.IndexOf(Area), SortAreas^.Count);
 
-    if SortAreas^.HaveSense then
-     SortAreas^.Prepare;
-
-    if SortAreas^.Count = 0 then jt.LogWrite('S', #0'Nothing to sort.') else
-     begin
-      jt.PushTitle;
-
-      SortAreas^.FirstThat(@PerformSort);
-
-      jt.ClearStatus;
-
-      jt.PopTitle;
-     end;
+         PerformSort:=jt.Cancelled;
+      end;
    end;
- end;
+begin
+   if Command = SortPerform then
+   begin
+      if SortAreas^.Full then
+         SortAreas^.AddList(jt.list.ImportList, SortAreas^.FullFlags);
 
-{ PluginHandlConfigSwitch }
+      if SortAreas^.HaveSense then
+         SortAreas^.Prepare;
+
+      if SortAreas^.Count = 0 then
+         jt.LogWrite('S', #0'Nothing to sort.')
+      else
+      begin
+         jt.PushTitle;
+
+         SortAreas^.FirstThat(@PerformSort);
+
+         jt.ClearStatus;
+
+         jt.PopTitle;
+      end;
+   end;
+end;
+
 
 procedure PluginHandleConfigSwitch(const Keyword: String; Value: String; const Linker: Pointer); export;
- begin
-  if KeyWord = 'MAXMSG' then MaxMsg:=jt.linker.ParseNumber(Linker, Value) else
-   jt.linker.Error(Linker, 'syntax error');
- end;
+begin
+  if KeyWord = 'MAXMSG' then
+  begin
+    MaxMsg:=jt.linker.ParseNumber(Linker, Value);
+  end
+  else
+    jt.linker.Error(Linker, 'syntax error');
+end;
+
 
 { PluginHandleCmdlineSwitch }
 
 function PluginHandleCmdlineSwitch(Switch: String): Boolean; export;
- procedure Full(const Flags: Longint);
-  begin
-   SortAreas^.AddFull(Flags, jt.linker.Stub);
-  end;
- procedure Mask(const Skip: Byte; const Flags: Longint);
-  begin
-   SortAreas^.AddMask(Copy(Switch, Skip + 1, 255), Flags, jt.linker.Stub);
-  end;
- begin
+   procedure Full(const Flags: Longint);
+   begin
+      SortAreas^.AddFull(Flags, jt.linker.Stub);
+   end;
+
+   procedure Mask(const Skip: Byte; const Flags: Longint);
+   begin
+      SortAreas^.AddMask(Copy(Switch, Skip + 1, 255), Flags, jt.linker.Stub);
+   end;
+begin
    StUpcaseEx(Switch);
    PluginHandleCmdlineSwitch:=True;
-
-   if Switch = 'SORT' then Full(sfNone) else
-   if Switch = 'SORTFORCE' then Full(alifIgnoreDisable) else
-   if Switch = 'SORTFULL' then Full(sfFull) else
-   if Switch = 'SORTFORCEFULL' then Full(alifIgnoreDisable or sfFull) else
-   if Copy(Switch, 1, 5) = 'SORT:' then Mask(5, sfNone) else
-   if Copy(Switch, 1, 10) = 'SORTFORCE:' then Mask(10, alifIgnoreDisable) else
-   if Copy(Switch, 1, 9) = 'SORTFULL:' then Mask(9, sfFull) else
-   if Copy(Switch, 1, 14) = 'SORTFORCEFULL:' then Mask(14, alifIgnoreDisable or sfFull) else
-    PluginHandleCmdlineSwitch:=False;
- end;
+   if Switch = 'SORT' then
+      Full(0)
+   else
+      if Copy(Switch, 1, 5) = 'SORT:' then
+         Mask(5, 0)
+      else
+         PluginHandleCmdlineSwitch:=False;
+end;
 
 { PluginShowHelp }
 
 procedure PluginShowHelp; export;
- begin
-  jt.PrintStr(' SORT[:re]               sort importlist or regexp if not omitted'#13#10);
- end;
+begin
+   jt.PrintStr(' SORT[:re]               sort importlist or regexp if not omitted'#13#10);
+end;
 
 exports
  PluginSetup,

@@ -305,6 +305,7 @@ procedure TScanner.ExportMessage(const Amsg: Pointer; var Did: Boolean);
   msg, msgp: Pointer;
   FromAddress: TAddress;
   Block: TScanMessageBlock;
+  RBlock:TRouteBlock;
  begin
   { // area }
 
@@ -312,12 +313,16 @@ procedure TScanner.ExportMessage(const Amsg: Pointer; var Did: Boolean);
    begin
     if routeAvailable then
      begin
-      Route(Amsg);
-
-      Did:=False;
-     end else
-
+      RBlock.msg:=Amsg;
+      Route(@RBlock);
+      if RBlock.RouteResult = 0 then
+        Did:=True
+      else
+        Did:=False;
+     end
+    else
      jt.LogWrite('!', 'router.dll not loaded');
+     Did:=False;
    end else
    begin
     jt.msg.SetArea(Amsg, AreaName);

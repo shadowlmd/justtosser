@@ -86,8 +86,8 @@ CreateDirectory "F:\Fido\JT\1\Plugins.W32\"
 ;
 
 Platform "W" "W32" "OUT.W32\" "..\vpcp.exe vpc -vvp.vpo -q -cw -B @switches @fname"
-Platform "O" "OS2" "OUT.OS2\" "..\vpcp.exe vpc -vvp.vpo -q -co -B @switches @fname"
-Platform "D" "DOS" "OUT.DOS\" "E:\BP\Bin\bpc.exe -q -cp -B @switches @fname"
+;Platform "O" "OS2" "OUT.OS2\" "..\vpcp.exe vpc -vvp.vpo -q -co -B @switches @fname"
+;Platform "D" "DOS" "OUT.DOS\" "E:\BP\Bin\bpc.exe -q -cp -B @switches @fname"
 
 ;
 ; defining targets for copy
@@ -616,6 +616,6 @@ Module "Recoder"        "Recoder"
 Module "Relinker"       "Relinker"
  Unit "Relinker"
 
-;Module "Sorter"       "Sorter"
-; Unit "Sorter"
+Module "Sorter"       "Sorter"
+ Unit "Sorter"
  

@@ -365,7 +365,6 @@ function RoutePerfrom(const msg: Pointer): Longint;
   rc: Longint;
  begin
   msgp:=jt.msg.CreateParser(msg, True);
-
   jt.msg.p.GetFromAndToAddress(msgp, msgFromAddress, msgToAddress);
 
   RouteRules^.Search(msgFromAddress, Index, rFrom);
@@ -380,8 +379,6 @@ function RoutePerfrom(const msg: Pointer): Longint;
                      AddressToStrEx(msgToAddress));
 
     Result:=1;
-
-    jt.msg.DestroyParser(msgp);
 
     Exit;
    end;
@@ -683,9 +680,6 @@ function PluginSetup(const JTAPI: Pointer; const PlugInfo: PPluginInformation; c
 
   InitCCAPI;
 
-  if not ccAvailable then
-   jt.linker.Error(jt.linker.Stub, 'router.dll requires cc.dll loaded');
-
   cc.AddAction(nil, 'ROUTE', RouteCreator);
 
   Akas:=New(PAkas, Init($10, $10));
@@ -723,7 +717,8 @@ procedure PluginHandleCommand(const Command, Param: Longint); export;
  begin
   if Command = rcFlush then Flush else
   if Command = jtpcPluginSectionStart then jt.core.GetMainAddress(MainAddress^) else
-  if Command = cmdRoute then RoutePerfrom(pointer(Param));
+  if Command = cmdRoute then
+     PRouterBlock(Param)^.RouteResult:=RoutePerfrom(PRouterBlock(Param)^.msg);
  end;
 
 { PluginHandleConfigSwitch }

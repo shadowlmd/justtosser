@@ -181,8 +181,8 @@ constructor TtuiApplication.Init;
   CodePage:=SysGetCodePage;
   SysTVInitCursor;
   InitKeyboard;
-  DetectMouse;
-  DetectVideo;
+//  DetectMouse;
+//  DetectVideo;
   {$ENDIF}
 
   SaveScreenState(tuiScreenState);
