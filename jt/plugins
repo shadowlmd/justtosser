@@ -432,8 +432,8 @@ Module "ConsCtrl"       "ConsoleCtrlHandler"
  Unit "ConsCtrl"
  Platforms "W"
 
-Module "H"              "H"
- Unit "H"
+;Module "H"              "H"
+; Unit "H"
 
 Module "Check"          "Check"
  Unit "Check"
