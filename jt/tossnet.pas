@@ -109,7 +109,9 @@ procedure TossNetmail(const msg: Pointer);
      GetTossSourceName(tsBaseInbound));
 
     Recycle(BaseRecycler, BaseRecyclerSessions, msg);
-   end;
+   end
+  else
+    jt.list.Add(jt.list.ImportList, jt.area.GetName(Area)^);
  end;
 
 end.
