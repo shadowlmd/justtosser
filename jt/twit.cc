@@ -1,5 +1,3 @@
-// twit.cc
-//
 // пpимеp твитовалки
 //
 // ну вы навеpное знаете, что такое твит и для чего он вам нужен? :)
@@ -30,22 +28,19 @@
 
 hook taMessageTossBase
  string FromName, ToName, Subject, AreaName;
+ number msg2, msgp;
  {
   FromName:=pstos(msgGetFromName(msg));
   ToName:=pstos(msgGetToName(msg));
   Subject:=pstos(msgGetSubject(msg));
   AreaName:=pstos(msgGetArea(msg));
 
-  if matchre(AreaName, '^RU\.LIST\.CITYCAT') and
-     FromName = 'CityCat' and
-     ToName = 'All' and
-     ((Subject = 'СЮДА ПИСАТЬ HЕЛЬЗЯ!! (Подробности в тексте)') or
-      matchre(Subject, 'Список [рp]ассылок Citycat')) then
-   {
-    LogWrite('i', 'Twit: "' + FromName + '" -> "' + ToName + '", "' + Subject + '" in ' + AreaName);
-
-    Area:=nil;
-
-    bunsTMsgs:=bunsTMsgs + 1;
+  if (matchre(FromName, 'moderator')or matchre(ToName, 'moderator'))and(AreaName<>'TWIT')and(AreaName<>'FAQ')and(AreaName<>'RULESES')and(Area<>nil) then
+     {
+       LogWrite('i', 'Twit: "' + FromName + '" -> "' + ToName + '", "' + Subject + '" in ' + AreaName);
+       Area:=nil;
+       bunsTMsgs:=bunsTMsgs + 1;
+       Carbon(msg, 'TWIT');
+       Area:=0;
    };
  };
